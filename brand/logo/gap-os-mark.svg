@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="gapMarkTitle gapMarkDesc">
+  <title id="gapMarkTitle">GAP OS mark</title>
+  <desc id="gapMarkDesc">The Threshold: a gradient ring opened at the upper right, forming a G, with a spark in the gap.</desc>
+  <defs>
+    <linearGradient id="gapAurora" x1="96" y1="64" x2="424" y2="456" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EE7FF"/>
+      <stop offset="0.52" stop-color="#7C6CFF"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <mask id="gapRingMask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="256" cy="256" r="132" fill="none" stroke="#FFFFFF" stroke-width="48"/>
+      <path d="M256 256L476 256L313 43Z" fill="#000000"/>
+    </mask>
+    <filter id="gapSparkGlow" x="-160%" y="-160%" width="420%" height="420%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g mask="url(#gapRingMask)">
+    <circle cx="256" cy="256" r="132" fill="none" stroke="url(#gapAurora)" stroke-width="48"/>
+  </g>
+  <circle cx="290.2" cy="128.5" r="24" fill="url(#gapAurora)"/>
+  <path d="M280 256H388" fill="none" stroke="url(#gapAurora)" stroke-width="48" stroke-linecap="round"/>
+  <path d="M359 162.5L364.6 172.4L374.5 178L364.6 183.6L359 193.5L353.4 183.6L343.5 178L353.4 172.4Z" fill="#F8FAFC" filter="url(#gapSparkGlow)"/>
+</svg>

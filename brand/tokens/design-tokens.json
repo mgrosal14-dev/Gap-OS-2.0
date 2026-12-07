@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "name": "GAP OS Design Tokens",
+    "version": "0.1.0",
+    "phase": 1,
+    "status": "foundation",
+    "brand": "GAP",
+    "product": "GAP OS",
+    "system": "GAP Core"
+  },
+  "color": {
+    "themes": {
+      "dark": {
+        "canvas": "#05070D",
+        "base": "#090E18",
+        "surface": "#101827",
+        "surfaceRaised": "#162033",
+        "surfaceSunken": "#070B14",
+        "overlay": "rgba(16, 24, 39, 0.82)",
+        "border": "rgba(255, 255, 255, 0.10)",
+        "borderStrong": "rgba(255, 255, 255, 0.18)",
+        "textPrimary": "#F4F7FB",
+        "textSecondary": "#A7B4C8",
+        "textMuted": "#6F7F97",
+        "textInverse": "#0B1220",
+        "danger": "#FF6B81",
+        "warning": "#FFB454",
+        "success": "#4ADE80",
+        "info": "#5EE7FF",
+        "focus": "#5EE7FF"
+      },
+      "light": {
+        "canvas": "#F4F7FB",
+        "base": "#FFFFFF",
+        "surface": "#FFFFFF",
+        "surfaceRaised": "#EEF3FA",
+        "surfaceSunken": "#E4EAF3",
+        "overlay": "rgba(255, 255, 255, 0.86)",
+        "border": "rgba(11, 18, 32, 0.10)",
+        "borderStrong": "rgba(11, 18, 32, 0.18)",
+        "textPrimary": "#0B1220",
+        "textSecondary": "#4B5B73",
+        "textMuted": "#7A899F",
+        "textInverse": "#F4F7FB",
+        "danger": "#D92D4A",
+        "warning": "#B45309",
+        "success": "#15803D",
+        "info": "#007AFF",
+        "focus": "#007AFF"
+      }
+    },
+    "accents": {
+      "aurora": {
+        "dark": { "base": "#5EE7FF", "strong": "#22C7E8", "soft": "rgba(94, 231, 255, 0.16)", "on": "#041018" },
+        "light": { "base": "#007AFF", "strong": "#0062CC", "soft": "rgba(0, 122, 255, 0.12)", "on": "#FFFFFF" }
+      },
+      "nebula": {
+        "dark": { "base": "#A78BFA", "strong": "#8B5CF6", "soft": "rgba(167, 139, 250, 0.16)", "on": "#0B0618" },
+        "light": { "base": "#6D28D9", "strong": "#5B21B6", "soft": "rgba(109, 40, 217, 0.12)", "on": "#FFFFFF" }
+      },
+      "ember": {
+        "dark": { "base": "#FF9F5A", "strong": "#F97316", "soft": "rgba(255, 159, 90, 0.16)", "on": "#180A02" },
+        "light": { "base": "#C2410C", "strong": "#9A3412", "soft": "rgba(194, 65, 12, 0.12)", "on": "#FFFFFF" }
+      },
+      "nova": {
+        "dark": { "base": "#FF7AB6", "strong": "#EC4899", "soft": "rgba(255, 122, 182, 0.16)", "on": "#1A0610" },
+        "light": { "base": "#BE185D", "strong": "#9D174D", "soft": "rgba(190, 24, 93, 0.12)", "on": "#FFFFFF" }
+      },
+      "orchard": {
+        "dark": { "base": "#7BE495", "strong": "#34D399", "soft": "rgba(123, 228, 149, 0.16)", "on": "#04140A" },
+        "light": { "base": "#15803D", "strong": "#166534", "soft": "rgba(21, 128, 61, 0.12)", "on": "#FFFFFF" }
+      },
+      "graphite": {
+        "dark": { "base": "#B8C4D9", "strong": "#94A3B8", "soft": "rgba(184, 196, 217, 0.14)", "on": "#0B1220" },
+        "light": { "base": "#334155", "strong": "#1E293B", "soft": "rgba(51, 65, 85, 0.12)", "on": "#FFFFFF" }
+      }
+    }
+  },
+  "typography": {
+    "families": {
+      "display": ["Manrope", "Inter", "Segoe UI Variable", "system-ui", "sans-serif"],
+      "ui": ["Manrope", "Inter", "Segoe UI Variable", "system-ui", "sans-serif"],
+      "mono": ["JetBrains Mono", "Cascadia Code", "Consolas", "monospace"]
+    },
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "extrabold": 800
+    },
+    "scale": {
+      "display": { "size": 48, "lineHeight": 56, "weight": 700, "tracking": -0.02 },
+      "h1": { "size": 32, "lineHeight": 40, "weight": 700, "tracking": -0.01 },
+      "h2": { "size": 24, "lineHeight": 32, "weight": 650, "tracking": -0.005 },
+      "h3": { "size": 20, "lineHeight": 28, "weight": 600, "tracking": 0 },
+      "body": { "size": 15, "lineHeight": 22, "weight": 400, "tracking": 0 },
+      "bodyStrong": { "size": 15, "lineHeight": 22, "weight": 650, "tracking": 0 },
+      "small": { "size": 13, "lineHeight": 18, "weight": 400, "tracking": 0 },
+      "caption": { "size": 11, "lineHeight": 16, "weight": 500, "tracking": 0.01 },
+      "mono": { "size": 13, "lineHeight": 20, "weight": 400, "tracking": 0 }
+    }
+  },
+  "space": {
+    "0": 0,
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "20": 80,
+    "24": 96
+  },
+  "radius": {
+    "xs": 6,
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 28,
+    "full": 999
+  },
+  "motion": {
+    "duration": {
+      "instant": 80,
+      "fast": 120,
+      "base": 200,
+      "slow": 320,
+      "expressive": 500
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "enter": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)",
+      "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+    }
+  },
+  "blur": {
+    "panel": 24,
+    "overlay": 40,
+    "subtle": 12
+  },
+  "elevation": {
+    "0": { "shadow": "none", "border": "1px solid var(--gap-border)" },
+    "1": { "shadow": "0 1px 2px rgba(0, 0, 0, 0.24)", "border": "1px solid var(--gap-border)" },
+    "2": { "shadow": "0 8px 24px rgba(0, 0, 0, 0.28)", "border": "1px solid var(--gap-border)" },
+    "3": { "shadow": "0 16px 48px rgba(0, 0, 0, 0.36)", "border": "1px solid var(--gap-border-strong)" }
+  },
+  "layout": {
+    "panelHeight": 40,
+    "dockHeight": 72,
+    "dockIcon": 48,
+    "windowRadius": 14,
+    "windowControl": 12,
+    "sidebarWidth": 240,
+    "contentMaxWidth": 1120,
+    "touchTarget": 44,
+    "grid": 4
+  },
+  "accessibility": {
+    "minContrast": "AA",
+    "textScaleMax": 2.0,
+    "focusRingWidth": 2,
+    "focusRingOffset": 2,
+    "reducedMotion": true,
+    "reducedTransparency": true
+  }
+}

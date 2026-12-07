@@ -1,0 +1,243 @@
+/*
+ * GAP OS design tokens — CSS projection
+ *
+ * Source of truth: design-tokens.json
+ * This file is for documentation, prototypes, and tooling. Qt/QML apps consume
+ * the JSON tokens through the shared GAP UI theme module.
+ *
+ * Default theme: dark
+ * Default accent: aurora
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core dark theme */
+  --gap-canvas: #05070d;
+  --gap-base: #090e18;
+  --gap-surface: #101827;
+  --gap-surface-raised: #162033;
+  --gap-surface-sunken: #070b14;
+  --gap-overlay: rgba(16, 24, 39, 0.82);
+  --gap-border: rgba(255, 255, 255, 0.1);
+  --gap-border-strong: rgba(255, 255, 255, 0.18);
+  --gap-text: #f4f7fb;
+  --gap-text-secondary: #a7b4c8;
+  --gap-text-muted: #6f7f97;
+  --gap-text-inverse: #0b1220;
+  --gap-danger: #ff6b81;
+  --gap-warning: #ffb454;
+  --gap-success: #4ade80;
+  --gap-info: #5ee7ff;
+  --gap-focus: var(--gap-accent);
+
+  /* Accent — aurora (default) */
+  --gap-accent-dark: #5ee7ff;
+  --gap-accent-strong-dark: #22c7e8;
+  --gap-accent-soft-dark: rgba(94, 231, 255, 0.16);
+  --gap-on-accent-dark: #041018;
+
+  --gap-accent-light: #007aff;
+  --gap-accent-strong-light: #0062cc;
+  --gap-accent-soft-light: rgba(0, 122, 255, 0.12);
+  --gap-on-accent-light: #ffffff;
+
+  --gap-accent: var(--gap-accent-dark);
+  --gap-accent-strong: var(--gap-accent-strong-dark);
+  --gap-accent-soft: var(--gap-accent-soft-dark);
+  --gap-on-accent: var(--gap-on-accent-dark);
+
+  /* Typography */
+  --gap-font-display: "Manrope", "Inter", "Segoe UI Variable", system-ui, sans-serif;
+  --gap-font-ui: "Manrope", "Inter", "Segoe UI Variable", system-ui, sans-serif;
+  --gap-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  --gap-text-display: 48px;
+  --gap-text-h1: 32px;
+  --gap-text-h2: 24px;
+  --gap-text-h3: 20px;
+  --gap-text-body: 15px;
+  --gap-text-small: 13px;
+  --gap-text-caption: 11px;
+  --gap-text-mono: 13px;
+
+  --gap-leading-display: 56px;
+  --gap-leading-h1: 40px;
+  --gap-leading-h2: 32px;
+  --gap-leading-h3: 28px;
+  --gap-leading-body: 22px;
+  --gap-leading-small: 18px;
+  --gap-leading-caption: 16px;
+  --gap-leading-mono: 20px;
+
+  /* Spacing */
+  --gap-space-1: 4px;
+  --gap-space-2: 8px;
+  --gap-space-3: 12px;
+  --gap-space-4: 16px;
+  --gap-space-5: 20px;
+  --gap-space-6: 24px;
+  --gap-space-8: 32px;
+  --gap-space-10: 40px;
+  --gap-space-12: 48px;
+  --gap-space-16: 64px;
+  --gap-space-20: 80px;
+  --gap-space-24: 96px;
+
+  /* Radius */
+  --gap-radius-xs: 6px;
+  --gap-radius-sm: 10px;
+  --gap-radius-md: 14px;
+  --gap-radius-lg: 20px;
+  --gap-radius-xl: 28px;
+  --gap-radius-full: 999px;
+
+  /* Motion */
+  --gap-duration-instant: 80ms;
+  --gap-duration-fast: 120ms;
+  --gap-duration-base: 200ms;
+  --gap-duration-slow: 320ms;
+  --gap-duration-expressive: 500ms;
+
+  --gap-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gap-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --gap-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --gap-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Blur */
+  --gap-blur-subtle: 12px;
+  --gap-blur-panel: 24px;
+  --gap-blur-overlay: 40px;
+
+  /* Elevation */
+  --gap-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --gap-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --gap-shadow-3: 0 16px 48px rgba(0, 0, 0, 0.36);
+
+  /* Layout */
+  --gap-panel-height: 40px;
+  --gap-dock-height: 72px;
+  --gap-dock-icon: 48px;
+  --gap-window-radius: 14px;
+  --gap-sidebar-width: 240px;
+  --gap-content-max: 1120px;
+  --gap-touch-target: 44px;
+  --gap-grid: 4px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --gap-canvas: #f4f7fb;
+  --gap-base: #ffffff;
+  --gap-surface: #ffffff;
+  --gap-surface-raised: #eef3fa;
+  --gap-surface-sunken: #e4eaf3;
+  --gap-overlay: rgba(255, 255, 255, 0.86);
+  --gap-border: rgba(11, 18, 32, 0.1);
+  --gap-border-strong: rgba(11, 18, 32, 0.18);
+  --gap-text: #0b1220;
+  --gap-text-secondary: #4b5b73;
+  --gap-text-muted: #7a899f;
+  --gap-text-inverse: #f4f7fb;
+  --gap-danger: #d92d4a;
+  --gap-warning: #b45309;
+  --gap-success: #15803d;
+  --gap-info: #007aff;
+
+  --gap-accent: var(--gap-accent-light);
+  --gap-accent-strong: var(--gap-accent-strong-light);
+  --gap-accent-soft: var(--gap-accent-soft-light);
+  --gap-on-accent: var(--gap-on-accent-light);
+}
+
+/* Accent presets */
+[data-accent="aurora"] {
+  --gap-accent-dark: #5ee7ff;
+  --gap-accent-strong-dark: #22c7e8;
+  --gap-accent-soft-dark: rgba(94, 231, 255, 0.16);
+  --gap-on-accent-dark: #041018;
+  --gap-accent-light: #007aff;
+  --gap-accent-strong-light: #0062cc;
+  --gap-accent-soft-light: rgba(0, 122, 255, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+[data-accent="nebula"] {
+  --gap-accent-dark: #a78bfa;
+  --gap-accent-strong-dark: #8b5cf6;
+  --gap-accent-soft-dark: rgba(167, 139, 250, 0.16);
+  --gap-on-accent-dark: #0b0618;
+  --gap-accent-light: #6d28d9;
+  --gap-accent-strong-light: #5b21b6;
+  --gap-accent-soft-light: rgba(109, 40, 217, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+[data-accent="ember"] {
+  --gap-accent-dark: #ff9f5a;
+  --gap-accent-strong-dark: #f97316;
+  --gap-accent-soft-dark: rgba(255, 159, 90, 0.16);
+  --gap-on-accent-dark: #180a02;
+  --gap-accent-light: #c2410c;
+  --gap-accent-strong-light: #9a3412;
+  --gap-accent-soft-light: rgba(194, 65, 12, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+[data-accent="nova"] {
+  --gap-accent-dark: #ff7ab6;
+  --gap-accent-strong-dark: #ec4899;
+  --gap-accent-soft-dark: rgba(255, 122, 182, 0.16);
+  --gap-on-accent-dark: #1a0610;
+  --gap-accent-light: #be185d;
+  --gap-accent-strong-light: #9d174d;
+  --gap-accent-soft-light: rgba(190, 24, 93, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+[data-accent="orchard"] {
+  --gap-accent-dark: #7be495;
+  --gap-accent-strong-dark: #34d399;
+  --gap-accent-soft-dark: rgba(123, 228, 149, 0.16);
+  --gap-on-accent-dark: #04140a;
+  --gap-accent-light: #15803d;
+  --gap-accent-strong-light: #166534;
+  --gap-accent-soft-light: rgba(21, 128, 61, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+[data-accent="graphite"] {
+  --gap-accent-dark: #b8c4d9;
+  --gap-accent-strong-dark: #94a3b8;
+  --gap-accent-soft-dark: rgba(184, 196, 217, 0.14);
+  --gap-on-accent-dark: #0b1220;
+  --gap-accent-light: #334155;
+  --gap-accent-strong-light: #1e293b;
+  --gap-accent-soft-light: rgba(51, 65, 85, 0.12);
+  --gap-on-accent-light: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gap-duration-instant: 0ms;
+    --gap-duration-fast: 0ms;
+    --gap-duration-base: 0ms;
+    --gap-duration-slow: 0ms;
+    --gap-duration-expressive: 0ms;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --gap-border: rgba(255, 255, 255, 0.24);
+    --gap-border-strong: rgba(255, 255, 255, 0.36);
+    --gap-text-secondary: #c7d2e2;
+  }
+
+  [data-theme="light"] {
+    --gap-border: rgba(11, 18, 32, 0.22);
+    --gap-border-strong: rgba(11, 18, 32, 0.34);
+    --gap-text-secondary: #334155;
+  }
+}

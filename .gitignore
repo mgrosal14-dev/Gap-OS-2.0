@@ -1,0 +1,44 @@
+# Build artifacts
+/build/
+/out/
+/dist/
+/artifacts/
+*.iso
+*.img
+*.raw
+*.qcow2
+*.vmdk
+*.vdi
+*.efi
+*.uki
+
+# Package/repo output
+/repo/
+/flatpak-repo/
+*.deb
+*.flatpak
+*.flatpakrepo
+
+# Caches
+.cache/
+__pycache__/
+*.pyc
+node_modules/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Local secrets and keys (never commit)
+*.key
+*.pem
+*.p12
+*.jks
+.env
+.env.*

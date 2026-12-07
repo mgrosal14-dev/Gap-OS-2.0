@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="gapMarkMonoDarkTitle">
+  <title id="gapMarkMonoDarkTitle">GAP OS mark, single color dark</title>
+  <defs>
+    <mask id="gapRingMask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#000000"/>
+      <circle cx="256" cy="256" r="132" fill="none" stroke="#FFFFFF" stroke-width="48"/>
+      <path d="M256 256L476 256L313 43Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#gapRingMask)">
+    <circle cx="256" cy="256" r="132" fill="none" stroke="#0B1220" stroke-width="48"/>
+  </g>
+  <circle cx="290.2" cy="128.5" r="24" fill="#0B1220"/>
+  <path d="M280 256H388" fill="none" stroke="#0B1220" stroke-width="48" stroke-linecap="round"/>
+  <path d="M359 162.5L364.6 172.4L374.5 178L364.6 183.6L359 193.5L353.4 183.6L343.5 178L353.4 172.4Z" fill="#0B1220"/>
+</svg>

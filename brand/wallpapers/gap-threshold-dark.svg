@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" role="img" aria-labelledby="gapWallTitle gapWallDesc">
+  <title id="gapWallTitle">GAP OS Threshold wallpaper, dark</title>
+  <desc id="gapWallDesc">A deep navy field with a soft aurora light source and concentric Threshold arcs.</desc>
+  <defs>
+    <linearGradient id="wallBase" x1="0" y1="0" x2="3840" y2="2160" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#05070D"/>
+      <stop offset="0.42" stop-color="#080D18"/>
+      <stop offset="0.72" stop-color="#0A1120"/>
+      <stop offset="1" stop-color="#05070D"/>
+    </linearGradient>
+    <radialGradient id="wallGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#5EE7FF" stop-opacity="0.30"/>
+      <stop offset="0.28" stop-color="#7C6CFF" stop-opacity="0.20"/>
+      <stop offset="0.62" stop-color="#8B5CF6" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wallHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#C084FC" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wallArc" x1="1200" y1="300" x2="3200" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EE7FF" stop-opacity="0.50"/>
+      <stop offset="0.45" stop-color="#7C6CFF" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="wallArcSoft" x1="1400" y1="200" x2="3000" y2="1800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EE7FF" stop-opacity="0.18"/>
+      <stop offset="0.55" stop-color="#7C6CFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="wallHorizon" x1="0" y1="0" x2="3840" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EE7FF" stop-opacity="0"/>
+      <stop offset="0.28" stop-color="#5EE7FF" stop-opacity="0.14"/>
+      <stop offset="0.55" stop-color="#7C6CFF" stop-opacity="0.22"/>
+      <stop offset="0.78" stop-color="#C084FC" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="wallBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="80"/>
+    </filter>
+    <filter id="wallBlurSmall" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="wallGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+      <feComponentTransfer in="mono">
+        <feFuncA type="linear" slope="0.05"/>
+      </feComponentTransfer>
+    </filter>
+    <mask id="wallArcMask" maskUnits="userSpaceOnUse" x="0" y="0" width="3840" height="2160">
+      <rect width="3840" height="2160" fill="#FFFFFF"/>
+      <path d="M2730 900L3440 120L3900 120L3900 620Z" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <rect width="3840" height="2160" fill="url(#wallBase)"/>
+
+  <!-- Primary light source -->
+  <ellipse cx="2730" cy="780" rx="1500" ry="1180" fill="url(#wallGlow)" filter="url(#wallBlur)"/>
+  <circle cx="2730" cy="780" r="620" fill="url(#wallHalo)" filter="url(#wallBlurSmall)"/>
+
+  <!-- Threshold arcs, with a clean diagonal gap in the upper right -->
+  <g fill="none" mask="url(#wallArcMask)">
+    <circle cx="2730" cy="900" r="1280" stroke="url(#wallArc)" stroke-width="2.5" opacity="0.80"/>
+    <circle cx="2730" cy="900" r="1080" stroke="url(#wallArcSoft)" stroke-width="1.5" opacity="0.80"/>
+    <circle cx="2730" cy="900" r="880" stroke="url(#wallArc)" stroke-width="1.2" opacity="0.42"/>
+    <circle cx="2730" cy="900" r="680" stroke="url(#wallArcSoft)" stroke-width="1.0" opacity="0.55"/>
+    <circle cx="2730" cy="900" r="480" stroke="url(#wallArc)" stroke-width="0.8" opacity="0.24"/>
+  </g>
+
+  <!-- Horizon light -->
+  <path d="M0 1710C680 1650 1100 1740 1740 1710C2420 1676 2920 1560 3840 1640V2160H0Z" fill="url(#wallHorizon)" opacity="0.28"/>
+  <path d="M0 1850C720 1790 1240 1860 1900 1820C2580 1778 3150 1700 3840 1760V2160H0Z" fill="#05070D" opacity="0.45"/>
+
+  <!-- Subtle vignette and grain -->
+  <rect width="3840" height="2160" fill="url(#wallBase)" opacity="0.10"/>
+  <rect width="3840" height="2160" filter="url(#wallGrain)" opacity="0.55"/>
+</svg>
