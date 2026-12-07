@@ -1,8 +1,8 @@
 # GAP OS — Development Progress
 
-**Last updated:** 2026-12-06
-**Current phase:** Phase 1 — Identity & Architecture
-**Release status:** No bootable image exists.
+**Last updated:** 2026-12-07
+**Current phase:** Phase 2 — Bootable Base & Desktop Environment (2A in progress)
+**Release status:** No verified bootable image yet. The first base image builds; its boot test is pending.
 
 Legend:
 
@@ -17,8 +17,8 @@ Legend:
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 1 | Identity & Architecture | **Complete (after verification)** |
-| 2 | Bootable Base & Desktop Environment | Not started |
+| 1 | Identity & Architecture | **Complete (verified)** |
+| 2 | Bootable Base & Desktop Environment | **In progress — 2A** |
 | 3 | GAP Core Services | Not started |
 | 4 | File System & Hardware | Not started |
 | 5 | GAP Applications | Not started |
@@ -97,23 +97,27 @@ Legend:
 ## Phase 2 checklist
 
 ### Build laboratory
-- [ ] Provision Debian 13 build VM.
-- [ ] Record tool versions.
-- [ ] Install `debootstrap`, `live-build`/`mkosi`, QEMU/KVM.
-- [ ] Create reproducible build scripts.
-- [ ] Create `make image` workflow.
-- [ ] Document Windows-host workflow.
+- [x] Define the build container (Debian 13 + `debootstrap`, QEMU, OVMF, `systemd-boot`).
+- [x] Create reproducible build scripts (`image/scripts/build-base-image.sh`).
+- [x] Create the Windows build wrapper (`image/build.ps1`).
+- [x] Create the Linux build wrapper (`image/build.sh`).
+- [x] Document the Windows-host workflow (`image/README.md`).
+- [x] Record the first successful image build.
+- [ ] Provision a native Debian 13 build VM for release builds.
+- [ ] Record tool versions and pin the Debian snapshot.
 
 ### Base image
-- [ ] Minimal Debian bootstrap.
+- [x] Minimal Debian bootstrap.
+- [x] Add GAP `/etc/os-release` and identity.
+- [x] Add systemd, D-Bus, udev, serial console.
+- [x] Create UEFI systemd-boot layout.
+- [x] Assemble a GPT disk image (ESP + ext4 root).
+- [ ] Verify QEMU/OVMF boot (`GAP_OS_BOOT_OK`).
 - [ ] Build `gap-kernel` package.
-- [ ] Add GAP `/etc/os-release` and identity.
-- [ ] Add systemd, D-Bus, Polkit, udev.
-- [ ] Add NetworkManager, PipeWire, BlueZ, CUPS.
+- [ ] Add Polkit, NetworkManager, PipeWire, BlueZ, CUPS.
 - [ ] Add common firmware.
 - [ ] Add Plymouth boot theme.
-- [ ] Create UEFI systemd-boot + UKI.
-- [ ] Boot image in QEMU.
+- [ ] Convert to a signed UKI boot path.
 
 ### Compositor gate
 - [ ] Run KWin without `plasmashell`.
@@ -195,26 +199,26 @@ Legend:
 
 ## Known limitations (current)
 
-1. There is no bootable GAP OS image.
-2. There is no GAP kernel build.
-3. There is no GAP Shell.
-4. There are no GAP applications.
-5. There is no installer.
-6. There is no update service.
-7. There is no sandbox, firewall, encryption, or Secure Boot implementation.
+1. The base image builds but its QEMU/OVMF boot is not yet verified.
+2. The base image has no desktop environment, compositor, or apps.
+3. There is no `gap-kernel` build; the image uses Debian's `linux-image-amd64`.
+4. There is no installer.
+5. There is no update service.
+6. There is no sandbox, firewall, encryption, or Secure Boot implementation.
+7. The Debian mirror is unpinned; release builds need a snapshot and package lock.
 8. The logo wordmark currently uses a font stack; production outlines/embedding are pending.
 9. The boot animation is a concept, not an implementation.
-10. Hardware support is entirely inherited from Linux in theory; nothing has been tested.
+10. Hardware support is inherited from Linux in theory; nothing has been tested.
 
 ---
 
 ## Next actions
 
-1. Run Phase 1 verification.
-2. Review and accept ADRs.
-3. Provision the Debian 13 build VM.
-4. Begin Phase 2A: build laboratory.
-5. Run the Phase 2C compositor gate before committing to the full shell.
+1. Verify the base image boots in QEMU and the serial log contains `GAP_OS_BOOT_OK`.
+2. Pin the Debian snapshot and record the package manifest.
+3. Add the GAP Plymouth theme.
+4. Build the Phase 2C compositor gate image with KWin.
+5. Only start GAP Shell after the compositor gate passes.
 
 ---
 
@@ -228,3 +232,5 @@ Legend:
 | 2026-12-06 | APT + Flatpak + Btrfs snapshots | ADR-0004 |
 | 2026-12-06 | Debian build + Calamares + UEFI-first | ADR-0005 |
 | 2026-12-06 | Security boundaries and honest claims | ADR-0006 |
+| 2026-12-07 | Build base image in a Debian 13 Docker container on Windows | `image/README.md` |
+| 2026-12-07 | Base image uses loose kernel + initrd until the UKI path lands | `docs/phase-2.md` |

@@ -54,9 +54,9 @@ Establish the product identity, technical foundation, and development discipline
 
 ---
 
-## Phase 2 — Bootable Base & Desktop Environment (v0.1)
+## Phase 2 - Bootable Base & Desktop Environment (v0.1)
 
-**Status:** Not started
+**Status:** In progress (2A — build laboratory and base image)
 
 ### Goal
 Produce the first real GAP OS developer image: it boots in a VM, logs in, runs a minimal GAP Shell, and manages real windows.

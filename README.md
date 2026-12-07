@@ -8,8 +8,8 @@
 
 GAP OS is a Linux-based operating system distribution with its own desktop environment, visual identity, system services, applications, installer, and update model. It is not a website, a desktop simulator, or a themed browser page.
 
-> **Current status: Phase 1 — Identity & Architecture.**
-> There is **no bootable GAP OS image, kernel package, installer, or desktop shell yet**. Phase 1 produces the architecture, decisions, brand foundation, and project tracking needed to build those things honestly.
+> **Current status: Phase 1 complete; Phase 2A in progress.**
+> Phase 1 produced the architecture, decisions, brand foundation, and project tracking. Phase 2A is building the first bootable **base** image. There is **no GAP desktop, installer, update service, or release image yet**.
 
 ---
 
@@ -60,9 +60,18 @@ Phase 1 deliverables in this repository:
 - [x] Development progress checklist
 - [x] Phase 1 verification script
 
+Phase 2A in progress:
+
+- [x] Reproducible Debian build-container definition
+- [x] Base-image build script (Debian, kernel, initramfs, systemd-boot)
+- [x] QEMU serial boot-test script
+- [ ] Verified boot marker from the built image
+- [ ] Pinned Debian snapshot and package lock
+- [ ] GAP Plymouth boot theme
+- [ ] Signed UKI boot path
+
 What does **not** exist yet:
 
-- [ ] Bootable GAP OS image
 - [ ] GAP Shell
 - [ ] GAP Core services
 - [ ] GAP applications
@@ -70,6 +79,7 @@ What does **not** exist yet:
 - [ ] Update service
 - [ ] Security hardening or sandbox implementation
 - [ ] Hardware certification
+- [ ] Release-ready GAP OS image
 
 ## 4. Repository map
 
@@ -86,10 +96,17 @@ What does **not** exist yet:
 │  ├─ roadmap.md            Phases 1–9, deliverables, exit criteria
 │  ├─ brand.md              Brand system and asset usage
 │  ├─ phase-1.md            Phase 1 scope and acceptance checks
+│  ├─ phase-2.md            Phase 2 sub-phases, gates, and technical debt
 │  ├─ requirements-matrix.md Requirement → architecture → phase mapping
 │  ├─ dev-environment.md    Debian build VM and QEMU lab setup
 │  ├─ PROGRESS.md           Living development checklist
 │  └─ adr/                  Architecture Decision Records
+├─ image/
+│  ├─ docker/               Debian 13 build container
+│  ├─ scripts/              Image build and QEMU boot-test scripts
+│  ├─ build.ps1             Windows build wrapper
+│  ├─ build.sh              Linux build wrapper
+│  └─ README.md             Image build, artifacts, limitations
 └─ scripts/
    ├─ verify-phase1.ps1     Windows verification
    └─ verify-phase1.sh      Linux/macOS verification
