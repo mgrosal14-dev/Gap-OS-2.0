@@ -33,18 +33,29 @@ marker() {
 # KWin's launcher may carry file capabilities. Strip them at image build time;
 # if they are still present and the environment cannot grant them, run the
 # wrapper without capabilities rather than failing to exec.
-kwin_wayland --xwayland --no-lockscreen --socket "$SOCKET" &
-KWIN_PID=$!
+start_kwin() {
+    kwin_wayland --xwayland --no-lockscreen --socket "$SOCKET" &
+    KWIN_PID=$!
 
-for _ in $(seq 1 150); do
-    [ -S "$XDG_RUNTIME_DIR/$SOCKET" ] && break
-    kill -0 "$KWIN_PID" 2>/dev/null || break
-    sleep 0.2
-done
+    for _ in $(seq 1 150); do
+        [ -S "$XDG_RUNTIME_DIR/$SOCKET" ] && return 0
+        kill -0 "$KWIN_PID" 2>/dev/null || return 1
+        sleep 0.2
+    done
+    return 1
+}
 
-if [ ! -S "$XDG_RUNTIME_DIR/$SOCKET" ]; then
-    marker "GAP_COMPOSITOR_FAIL kwin-socket-missing"
-    exit 1
+if ! start_kwin; then
+    # Retry with the QPainter compositing backend. This avoids a GL/EGL
+    # failure on virtual GPUs while still exercising KWin's DRM backend.
+    marker "GAP_COMPOSITOR_RETRY qpainter"
+    tail -30 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
+    rm -f "$XDG_RUNTIME_DIR/$SOCKET"
+    if ! KWIN_COMPOSE=Q start_kwin; then
+        marker "GAP_COMPOSITOR_FAIL kwin-socket-missing"
+        tail -40 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
+        exit 1
+    fi
 fi
 
 export WAYLAND_DISPLAY="$SOCKET"
