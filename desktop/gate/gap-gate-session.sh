@@ -26,9 +26,18 @@ chmod 700 "$XDG_RUNTIME_DIR"
 GATE_DIR=/usr/local/share/gap-gate
 SOCKET=gap-gate
 
+# /dev/console is root-only; the serial port is group dialout, which the
+# desktop profile adds the development user to.
+CONSOLE=/dev/ttyS0
+if [ ! -w "$CONSOLE" ]; then
+    CONSOLE=/dev/console
+fi
+
 marker() {
-    printf '%s\n' "$1" > /dev/console
+    printf '%s\n' "$1" > "$CONSOLE"
 }
+
+marker "GAP_GATE_SESSION_START"
 
 # KWin's launcher may carry file capabilities. Strip them at image build time;
 # if they are still present and the environment cannot grant them, run the
@@ -49,11 +58,11 @@ if ! start_kwin; then
     # Retry with the QPainter compositing backend. This avoids a GL/EGL
     # failure on virtual GPUs while still exercising KWin's DRM backend.
     marker "GAP_COMPOSITOR_RETRY qpainter"
-    tail -30 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
+    tail -30 "$LOG_DIR/session.log" > "$CONSOLE" 2>/dev/null || true
     rm -f "$XDG_RUNTIME_DIR/$SOCKET"
     if ! KWIN_COMPOSE=Q start_kwin; then
         marker "GAP_COMPOSITOR_FAIL kwin-socket-missing"
-        tail -40 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
+        tail -40 "$LOG_DIR/session.log" > "$CONSOLE" 2>/dev/null || true
         exit 1
     fi
 fi
@@ -77,7 +86,7 @@ if [ "$STATUS" -eq 0 ]; then
     marker "GAP_COMPOSITOR_READY"
 else
     marker "GAP_COMPOSITOR_FAIL client-exited"
-    tail -40 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
+    tail -40 "$LOG_DIR/session.log" > "$CONSOLE" 2>/dev/null || true
 fi
 
 wait

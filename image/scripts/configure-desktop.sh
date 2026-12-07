@@ -15,8 +15,9 @@ install -m 0644 "$GATE_SRC/TestWindow.qml" "$ROOTFS/usr/local/share/gap-gate/Tes
 install -m 0755 "$GATE_SRC/gap-gate-session.sh" "$ROOTFS/usr/local/bin/gap-gate-session"
 
 # KWin needs access to DRM devices when it uses the DRM backend.
+# dialout allows the session to write markers to the serial console.
 chroot "$ROOTFS" getent group render >/dev/null || chroot "$ROOTFS" groupadd -r render
-chroot "$ROOTFS" usermod -aG video,render gap
+chroot "$ROOTFS" usermod -aG video,render,dialout gap
 
 # Autologin on tty1 so the gate session runs without a manual login.
 install -d -m 0755 "$ROOTFS/etc/systemd/system/getty@tty1.service.d"
