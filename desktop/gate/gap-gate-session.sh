@@ -66,6 +66,7 @@ if [ "$STATUS" -eq 0 ]; then
     marker "GAP_COMPOSITOR_READY"
 else
     marker "GAP_COMPOSITOR_FAIL client-exited"
+    tail -40 "$LOG_DIR/session.log" > /dev/console 2>/dev/null || true
 fi
 
 wait

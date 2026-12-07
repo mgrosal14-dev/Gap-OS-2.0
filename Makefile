@@ -8,13 +8,16 @@ TAG ?= gap-os-build:phase2
 VOLUME ?= gap-os-build
 ROOT := $(CURDIR)
 
-.PHONY: help build-container image boot export clean-image shell verify
+.PHONY: help build-container image boot export clean-image shell verify gate gate-build gate-run
 
 help:
 	@echo "GAP OS build targets"
 	@echo "  make build-container  Build the Debian 13 build container"
 	@echo "  make image            Build the base disk image"
 	@echo "  make boot             Boot the image in QEMU and assert the marker"
+	@echo "  make gate             Build the KWin gate image and run the compositor gate"
+	@echo "  make gate-build       Build the KWin gate image only"
+	@echo "  make gate-run         Run the compositor gate on an existing gate image"
 	@echo "  make export           Copy artifacts to ./out"
 	@echo "  make shell            Open a shell in the build container"
 	@echo "  make clean-image      Remove the build volume"
@@ -42,6 +45,21 @@ export:
 	  -v "$(VOLUME):/work" \
 	  -v "$(ROOT)/out:/out" \
 	  $(TAG) -lc "cp /work/out/gap-os-dev.img /work/out/serial.log /out/ 2>/dev/null || true"
+
+gate: gate-build gate-run
+
+gate-build: build-container
+	$(DOCKER) run --rm --privileged \
+	  -v "$(ROOT):/src:ro" \
+	  -v "$(VOLUME):/work" \
+	  $(TAG) -lc "bash /src/image/scripts/build-desktop-image.sh"
+
+gate-run:
+	$(DOCKER) run --rm --privileged \
+	  -e GATE_TIMEOUT=$(or $(GATE_TIMEOUT),600) \
+	  -v "$(ROOT):/src:ro" \
+	  -v "$(VOLUME):/work" \
+	  $(TAG) -lc "bash /src/image/scripts/run-compositor-gate.sh"
 
 shell:
 	$(DOCKER) run --rm -it --privileged \

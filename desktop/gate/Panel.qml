@@ -3,6 +3,7 @@
 // This is a test fixture, not the GAP Shell. It proves that KWin can host a
 // LayerShellQt surface, reserve screen space, and render a Qt Quick scene.
 import QtQuick
+import QtQuick.Window
 import org.kde.layershell
 
 Window {

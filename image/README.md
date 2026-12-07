@@ -126,6 +126,42 @@ The boot test exits as soon as the marker appears. The test does not prove the a
 
 ---
 
+## Phase 2C compositor gate image
+
+`image/scripts/build-desktop-image.sh` builds `gap-os-gate.img` with a 5 GiB root partition. It adds:
+
+- KWin Wayland, standalone, with no Plasma Shell.
+- Qt 6 Wayland runtime and QML.
+- LayerShellQt and its QML module.
+- XWayland and `x11-apps`.
+- The gate fixtures in `desktop/gate/`, installed to `/usr/local/share/gap-gate/`.
+- Autologin on tty1 running `gap-gate-session`.
+
+`image/scripts/run-compositor-gate.sh` boots the image with a virtio GPU, waits for `GAP_COMPOSITOR_READY` on the serial console, then captures `gate-screen.png` through QEMU's monitor.
+
+Windows:
+
+```powershell
+.\image\build-gate.ps1
+```
+
+Linux:
+
+```bash
+./image/build-gate.sh
+```
+
+Pass criteria:
+
+- KWin creates its Wayland socket without Plasma Shell.
+- The LayerShellQt panel and the Qt client stay alive.
+- The serial log contains `GAP_COMPOSITOR_READY`.
+- QEMU captures a non-trivial framebuffer image.
+
+> **Status: not yet run.** The gate image and scripts exist; no result has been recorded.
+
+---
+
 ## Known limitations
 
 1. No desktop environment yet.

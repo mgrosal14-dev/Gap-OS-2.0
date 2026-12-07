@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     mtools \
     ovmf \
     qemu-system-x86 \
+    socat \
     systemd \
     systemd-boot \
     systemd-boot-efi \

@@ -3,6 +3,7 @@
 // Proves that a regular Qt 6 Wayland window maps, renders, and can be
 // managed by KWin alongside the layer-shell panel.
 import QtQuick
+import QtQuick.Window
 
 Window {
     id: root

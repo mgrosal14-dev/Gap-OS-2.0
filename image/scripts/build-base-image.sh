@@ -22,7 +22,14 @@ ROOT_SIZE_MB="${ROOT_SIZE_MB:-3072}"
 DEV_USER="${DEV_USER:-gap}"
 DEV_PASSWORD="${DEV_PASSWORD:-gap}"
 
-IMG="$OUT/gap-os-dev.img"
+# Profile support: "base" produces the minimal image, "desktop" adds the
+# compositor gate stack. Extra packages are appended to the debootstrap set.
+PROFILE="${PROFILE:-base}"
+IMAGE_NAME="${IMAGE_NAME:-gap-os-dev.img}"
+EXTRA_PACKAGES="${EXTRA_PACKAGES:-}"
+POST_CONFIG="${POST_CONFIG:-}"
+
+IMG="$OUT/$IMAGE_NAME"
 ESP_IMG="$OUT/esp.img"
 ROOT_IMG="$OUT/root.img"
 ESP_ROOT="$OUT/esp-root"
@@ -48,10 +55,14 @@ log "Preparing output directories"
 rm -rf "$ROOTFS" "$ESP_ROOT" "$OUT"
 mkdir -p "$ROOTFS" "$ESP_ROOT" "$OUT"
 
-log "Bootstrapping Debian $SUITE"
+log "Bootstrapping Debian $SUITE (profile: $PROFILE)"
+INCLUDE="systemd,systemd-sysv,dbus,udev,kmod,initramfs-tools,linux-image-amd64,systemd-boot,systemd-boot-efi,console-setup,locales,ca-certificates,iproute2,iputils-ping,less,nano,sudo,procps,psmisc,util-linux,e2fsprogs,dosfstools"
+if [ -n "$EXTRA_PACKAGES" ]; then
+  INCLUDE="$INCLUDE,$EXTRA_PACKAGES"
+fi
 debootstrap \
   --variant=minbase \
-  --include=systemd,systemd-sysv,dbus,udev,kmod,initramfs-tools,linux-image-amd64,systemd-boot,systemd-boot-efi,console-setup,locales,ca-certificates,iproute2,iputils-ping,less,nano,sudo,procps,psmisc,util-linux,e2fsprogs,dosfstools \
+  --include="$INCLUDE" \
   "$SUITE" "$ROOTFS" "$MIRROR"
 
 log "Mounting pseudo-filesystems for chroot configuration"
@@ -146,6 +157,12 @@ WantedBy=multi-user.target
 EOF
 chroot "$ROOTFS" /bin/systemctl enable gap-boot-marker.service
 
+if [ -n "$POST_CONFIG" ]; then
+  log "Running profile post-config: $POST_CONFIG"
+  [ -f "$POST_CONFIG" ] || fail "post-config not found: $POST_CONFIG"
+  bash "$POST_CONFIG" "$ROOTFS"
+fi
+
 log "Updating initramfs"
 chroot "$ROOTFS" /usr/sbin/update-initramfs -u -k all
 
@@ -205,6 +222,21 @@ sync
 log "Verifying image structure"
 sgdisk --verify "$IMG" >/dev/null
 sgdisk --print "$IMG"
+
+log "Writing manifest and checksum"
+{
+  echo "name=GAP OS"
+  echo "profile=$PROFILE"
+  echo "suite=$SUITE"
+  echo "mirror=$MIRROR"
+  echo "built_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "image=$IMAGE_NAME"
+  echo "size_mb=$DISK_SIZE_MB"
+  echo "root_uuid=$ROOT_UUID"
+  echo "kernel=$(basename "$KERNEL")"
+  echo "initrd=$(basename "$INITRD")"
+} > "$OUT/manifest.txt"
+( cd "$OUT" && sha256sum "$IMAGE_NAME" > "$IMAGE_NAME.sha256" )
 
 log "Build complete"
 printf 'Image: %s\n' "$IMG"

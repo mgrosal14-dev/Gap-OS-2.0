@@ -1,0 +1,42 @@
+#!/bin/bash
+# Post-configuration for the Phase 2C "desktop" profile.
+#
+# Installs the compositor gate fixtures and an autologin session on tty1.
+# Runs inside the build container with the target root filesystem as $1.
+
+set -euo pipefail
+
+ROOTFS="$1"
+GATE_SRC=/src/desktop/gate
+
+install -d -m 0755 "$ROOTFS/usr/local/share/gap-gate"
+install -m 0644 "$GATE_SRC/Panel.qml" "$ROOTFS/usr/local/share/gap-gate/Panel.qml"
+install -m 0644 "$GATE_SRC/TestWindow.qml" "$ROOTFS/usr/local/share/gap-gate/TestWindow.qml"
+install -m 0755 "$GATE_SRC/gap-gate-session.sh" "$ROOTFS/usr/local/bin/gap-gate-session"
+
+# KWin needs access to DRM devices when it uses the DRM backend.
+chroot "$ROOTFS" getent group render >/dev/null || chroot "$ROOTFS" groupadd -r render
+chroot "$ROOTFS" usermod -aG video,render gap
+
+# Autologin on tty1 so the gate session runs without a manual login.
+install -d -m 0755 "$ROOTFS/etc/systemd/system/getty@tty1.service.d"
+cat > "$ROOTFS/etc/systemd/system/getty@tty1.service.d/autologin.conf" <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin gap --noclear %I $TERM
+EOF
+
+cat > "$ROOTFS/home/gap/.bash_profile" <<'EOF'
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
+  exec /usr/local/bin/gap-gate-session
+fi
+EOF
+chroot "$ROOTFS" chown gap:gap /home/gap/.bash_profile
+chmod 0644 "$ROOTFS/home/gap/.bash_profile"
+
+cat > "$ROOTFS/etc/gap-gate-profile" <<'EOF'
+GAP OS Phase 2C compositor gate profile
+Compositor: kwin_wayland (standalone, no Plasma Shell)
+Panel: LayerShellQt QML fixture
+Client: Qt 6 Wayland QML fixture
+EOF
