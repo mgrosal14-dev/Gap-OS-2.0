@@ -8,10 +8,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     dosfstools \
     e2fsprogs \
     file \
+    g++ \
     gdisk \
     mtools \
     ovmf \
+    pkg-config \
     qemu-system-x86 \
+    qt6-base-dev \
     socat \
     systemd \
     systemd-boot \

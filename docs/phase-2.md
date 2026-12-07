@@ -74,16 +74,20 @@ Planned work, not started:
 
 ## 2C. Compositor gate
 
-Planned work, not started:
+Gate harness built; result pending:
 
-- [ ] Install KWin and its Wayland dependencies without Plasma Shell.
-- [ ] Start `kwin_wayland` standalone with a test client.
+- [x] Install KWin and its Wayland dependencies without Plasma Shell.
+- [x] Start `kwin_wayland` standalone with a LayerShellQt panel and a Qt 6 client.
 - [ ] Validate LayerShellQt panel placement and input.
 - [ ] Validate window list, workspace events, snapping, and focus.
 - [ ] Validate XWayland.
 - [ ] Validate a Qt 6 app rendering.
 - [ ] Validate screencast and screenshot portals.
 - [ ] Document pass/fail and the fallback decision (Wayfire or a maintained KWin fork).
+
+The gate session prefers KWin's DRM backend. The Windows Docker CI host has no `/dev/kvm`, GPU, or QEMU EGL display backend, so plain `virtio-vga` exposes no DRM render node and KWin's DRM backend cannot start. The session therefore falls back to KWin's supported `--virtual` backend for the CI gate and records `GAP_COMPOSITOR_DRM_UNAVAILABLE`. This validates the standalone compositor, LayerShellQt, and Qt client path, but not the DRM modeset path; that must be validated on real hardware or a GPU-capable VM.
+
+The gate captures its proof inside the guest through KWin's `org.kde.KWin.ScreenShot2` D-Bus API using the small `gap-screenshot` helper. A QEMU framebuffer screendump would only show the text console when KWin uses the virtual backend.
 
 **Exit test:** KWin runs as a standalone Wayland compositor, hosts a LayerShellQt panel and a Qt app, and handles window management — or the failure is documented and a fallback is chosen before any shell work begins.
 

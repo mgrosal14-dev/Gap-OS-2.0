@@ -28,6 +28,7 @@ PROFILE="${PROFILE:-base}"
 IMAGE_NAME="${IMAGE_NAME:-gap-os-dev.img}"
 EXTRA_PACKAGES="${EXTRA_PACKAGES:-}"
 POST_CONFIG="${POST_CONFIG:-}"
+PRE_IMAGE_HOOK="${PRE_IMAGE_HOOK:-}"
 
 IMG="$OUT/$IMAGE_NAME"
 ESP_IMG="$OUT/esp.img"
@@ -161,6 +162,12 @@ if [ -n "$POST_CONFIG" ]; then
   log "Running profile post-config: $POST_CONFIG"
   [ -f "$POST_CONFIG" ] || fail "post-config not found: $POST_CONFIG"
   bash "$POST_CONFIG" "$ROOTFS"
+fi
+
+if [ -n "$PRE_IMAGE_HOOK" ]; then
+  log "Running pre-image hook: $PRE_IMAGE_HOOK"
+  [ -f "$PRE_IMAGE_HOOK" ] || fail "pre-image hook not found: $PRE_IMAGE_HOOK"
+  ROOTFS="$ROOTFS" SRC="${SRC:-/src}" bash "$PRE_IMAGE_HOOK"
 fi
 
 log "Updating initramfs"

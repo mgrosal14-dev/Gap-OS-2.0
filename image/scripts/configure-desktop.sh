@@ -14,6 +14,10 @@ install -m 0644 "$GATE_SRC/Panel.qml" "$ROOTFS/usr/local/share/gap-gate/Panel.qm
 install -m 0644 "$GATE_SRC/TestWindow.qml" "$ROOTFS/usr/local/share/gap-gate/TestWindow.qml"
 install -m 0755 "$GATE_SRC/gap-gate-session.sh" "$ROOTFS/usr/local/bin/gap-gate-session"
 
+# Persistent session log so the gate runner can extract it from the disk image
+# after QEMU stops. /tmp may be a tmpfs in a future image.
+install -d -o gap -g gap -m 0755 "$ROOTFS/var/log/gap-gate"
+
 # KWin needs access to DRM devices when it uses the DRM backend.
 # dialout allows the session to write markers to the serial console.
 chroot "$ROOTFS" getent group render >/dev/null || chroot "$ROOTFS" groupadd -r render

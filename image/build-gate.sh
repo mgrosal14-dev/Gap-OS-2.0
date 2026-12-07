@@ -29,4 +29,4 @@ mkdir -p "$ROOT/out"
 docker run --rm \
   -v "$VOLUME:/work" \
   -v "$ROOT/out:/out" \
-  "$TAG" -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-monitor-response.txt /out/ 2>/dev/null || true"
+  "$TAG" -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-session.log /out/ 2>/dev/null || true"

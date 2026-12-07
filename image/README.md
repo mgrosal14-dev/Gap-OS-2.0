@@ -137,7 +137,9 @@ The boot test exits as soon as the marker appears. The test does not prove the a
 - The gate fixtures in `desktop/gate/`, installed to `/usr/local/share/gap-gate/`.
 - Autologin on tty1 running `gap-gate-session`.
 
-`image/scripts/run-compositor-gate.sh` boots the image with a virtio GPU, waits for `GAP_COMPOSITOR_READY` on the serial console, then captures `gate-screen.png` through QEMU's monitor.
+`image/scripts/run-compositor-gate.sh` boots the image with a virtio GPU, waits for `GAP_COMPOSITOR_READY` on the serial console, stops QEMU, and extracts `gate-screen.png` from the guest. The screenshot is taken inside the guest through KWin's `org.kde.KWin.ScreenShot2` D-Bus API by the small `gap-screenshot` helper, so it is the compositor's own output.
+
+The guest tries KWin's DRM backend first. This CI container's QEMU has no GPU/EGL display backend, so plain `virtio-vga` exposes no render node; in that case the session falls back to KWin's `--virtual` backend and records `GAP_COMPOSITOR_DRM_UNAVAILABLE` in the serial log. Real hardware takes the DRM path.
 
 Windows:
 
@@ -156,9 +158,10 @@ Pass criteria:
 - KWin creates its Wayland socket without Plasma Shell.
 - The LayerShellQt panel and the Qt client stay alive.
 - The serial log contains `GAP_COMPOSITOR_READY`.
-- QEMU captures a non-trivial framebuffer image.
+- `gate-screen.png` is a valid PNG larger than 5 KB, captured from the compositor.
+- `gate-session.log` contains the KWin backend and helper output.
 
-> **Status: not yet run.** The gate image and scripts exist; no result has been recorded.
+> **Status: gate scripts updated after the first run exposed a missing DRM render node; not yet re-run.**
 
 ---
 

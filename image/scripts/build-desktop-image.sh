@@ -14,6 +14,7 @@ export PROFILE=desktop
 export IMAGE_NAME="${IMAGE_NAME:-gap-os-gate.img}"
 export ROOT_SIZE_MB="${ROOT_SIZE_MB:-5120}"
 export POST_CONFIG=/src/image/scripts/configure-desktop.sh
+export PRE_IMAGE_HOOK=/src/image/scripts/build-gate-tools.sh
 export EXTRA_PACKAGES="${EXTRA_PACKAGES:-kwin-wayland,layer-shell-qt,liblayershellqtinterface6,qml6-module-org-kde-layershell,qml-qt6,qml6-module-qtquick,qml6-module-qtquick-window,qml6-module-qtquick-controls,qt6-wayland,libqt6waylandclient6,xwayland,xauth,x11-apps,dbus-user-session,fonts-dejavu-core,libgl1-mesa-dri,libegl-mesa0}"
 
 exec bash /src/image/scripts/build-base-image.sh

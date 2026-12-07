@@ -59,7 +59,7 @@ Write-Host ""
 Write-Host "Exporting gate artifacts to .\out\..." -ForegroundColor Yellow
 $outDir = Join-Path $repo "out"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-& docker run --rm -v "${volume}:/work" -v "${outDir}:/out" $dockerTag -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-monitor-response.txt /out/ 2>/dev/null || true"
+& docker run --rm -v "${volume}:/work" -v "${outDir}:/out" $dockerTag -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-session.log /out/ 2>/dev/null || true"
 
 Write-Host ""
 Write-Host "Gate workflow complete." -ForegroundColor Green
