@@ -33,8 +33,10 @@ This document tracks Phase 2 in four gated sub-phases. A sub-phase is only marke
 ### Exit test
 
 - [x] Image builds without error.
-- [ ] QEMU/OVMF boots the image and the serial log contains `GAP_OS_BOOT_OK`.
-- [ ] Boot log archived in `image/README.md` or `docs/`.
+- [x] QEMU/OVMF boots the image and the serial log contains `GAP_OS_BOOT_OK`.
+- [x] Boot log archived at `docs/evidence/phase-2a-serial.log`.
+
+**Result (2026-12-07):** PASS. The image booted under OVMF with QEMU TCG, reached `multi-user.target`, and printed `GAP_OS_BOOT_OK` 28 seconds after QEMU start. Kernel: `6.12.117+deb13-amd64`. Root UUID: `a4437b23-6b93-4e0c-b696-000c3974be6e`.
 
 ### Deliberately not in 2A
 

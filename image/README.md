@@ -2,7 +2,7 @@
 
 This directory builds the first **bootable GAP OS base image**. It is deliberately small: it proves the Debian foundation, kernel, initramfs, systemd, and UEFI boot path before the desktop is added.
 
-> **Status: Phase 2A in progress.** The build lab and image scripts exist. A boot check must pass before this image is described as working. The image does **not** contain GAP Shell, KWin, GAP apps, the installer, updates, or production security.
+> **Status: Phase 2A boot-verified (2026-12-07).** The image boots under OVMF in QEMU and prints `GAP_OS_BOOT_OK` to the serial console. Evidence: [`docs/evidence/phase-2a-serial.log`](../docs/evidence/phase-2a-serial.log). The image does **not** contain GAP Shell, KWin, GAP apps, the installer, updates, or production security.
 
 ---
 
@@ -108,6 +108,21 @@ Pass criteria:
 - The serial log contains `GAP_OS_BOOT_OK`.
 
 A login prompt alone is not enough for automation; the marker is an explicit acceptance check.
+
+### Verified result
+
+On 2026-12-07 the base image passed:
+
+```text
+BOOT CHECK: PASS (GAP_OS_BOOT_OK found after 28s)
+```
+
+- Firmware: OVMF (UEFI), QEMU `q35`, TCG acceleration.
+- Kernel: `6.12.117+deb13-amd64`.
+- systemd reached `multi-user.target`; `serial-getty@ttyS0` and `gap-boot-marker.service` started.
+- Archived serial log: [`docs/evidence/phase-2a-serial.log`](../docs/evidence/phase-2a-serial.log).
+
+The boot test exits as soon as the marker appears. The test does not prove the absence of later errors; it proves the boot path and systemd target were reached.
 
 ---
 

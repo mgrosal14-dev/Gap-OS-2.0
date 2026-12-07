@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-07
 **Current phase:** Phase 2 — Bootable Base & Desktop Environment (2A in progress)
-**Release status:** No verified bootable image yet. The first base image builds; its boot test is pending.
+**Release status:** The base image builds and boots to a login prompt. No desktop or installer yet.
 
 Legend:
 
@@ -112,7 +112,7 @@ Legend:
 - [x] Add systemd, D-Bus, udev, serial console.
 - [x] Create UEFI systemd-boot layout.
 - [x] Assemble a GPT disk image (ESP + ext4 root).
-- [ ] Verify QEMU/OVMF boot (`GAP_OS_BOOT_OK`).
+- [x] Verify QEMU/OVMF boot (`GAP_OS_BOOT_OK`). Evidence: `docs/evidence/phase-2a-serial.log`.
 - [ ] Build `gap-kernel` package.
 - [ ] Add Polkit, NetworkManager, PipeWire, BlueZ, CUPS.
 - [ ] Add common firmware.
@@ -199,25 +199,24 @@ Legend:
 
 ## Known limitations (current)
 
-1. The base image builds but its QEMU/OVMF boot is not yet verified.
-2. The base image has no desktop environment, compositor, or apps.
-3. There is no `gap-kernel` build; the image uses Debian's `linux-image-amd64`.
-4. There is no installer.
-5. There is no update service.
-6. There is no sandbox, firewall, encryption, or Secure Boot implementation.
-7. The Debian mirror is unpinned; release builds need a snapshot and package lock.
-8. The logo wordmark currently uses a font stack; production outlines/embedding are pending.
-9. The boot animation is a concept, not an implementation.
-10. Hardware support is inherited from Linux in theory; nothing has been tested.
+1. The base image boots to a login prompt but has no desktop environment, compositor, or apps.
+2. There is no `gap-kernel` build; the image uses Debian's `linux-image-amd64`.
+3. There is no installer.
+4. There is no update service.
+5. There is no sandbox, firewall, encryption, or Secure Boot implementation.
+6. The Debian mirror is unpinned; release builds need a snapshot and package lock.
+7. The logo wordmark currently uses a font stack; production outlines/embedding are pending.
+8. The boot animation is a concept, not an implementation.
+9. Hardware support is inherited from Linux in theory; nothing has been tested.
 
 ---
 
 ## Next actions
 
-1. Verify the base image boots in QEMU and the serial log contains `GAP_OS_BOOT_OK`.
-2. Pin the Debian snapshot and record the package manifest.
-3. Add the GAP Plymouth theme.
-4. Build the Phase 2C compositor gate image with KWin.
+1. Build the Phase 2C compositor gate image with KWin, LayerShellQt, and the gate fixtures.
+2. Run the gate and capture a framebuffer screenshot as evidence.
+3. Pin the Debian snapshot and record the package manifest.
+4. Add the GAP Plymouth theme.
 5. Only start GAP Shell after the compositor gate passes.
 
 ---

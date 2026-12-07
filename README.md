@@ -8,8 +8,7 @@
 
 GAP OS is a Linux-based operating system distribution with its own desktop environment, visual identity, system services, applications, installer, and update model. It is not a website, a desktop simulator, or a themed browser page.
 
-> **Current status: Phase 1 complete; Phase 2A in progress.**
-> Phase 1 produced the architecture, decisions, brand foundation, and project tracking. Phase 2A is building the first bootable **base** image. There is **no GAP desktop, installer, update service, or release image yet**.
+> **Current status: Phase 2A complete — base image boots.** A Debian 13 base image with GAP identity, kernel, initramfs, systemd, and UEFI systemd-boot boots to a login prompt in QEMU. There is **no GAP desktop, installer, update service, or release image yet**.
 
 ---
 
@@ -65,7 +64,7 @@ Phase 2A in progress:
 - [x] Reproducible Debian build-container definition
 - [x] Base-image build script (Debian, kernel, initramfs, systemd-boot)
 - [x] QEMU serial boot-test script
-- [ ] Verified boot marker from the built image
+- [x] Verified boot marker from the built image
 - [ ] Pinned Debian snapshot and package lock
 - [ ] GAP Plymouth boot theme
 - [ ] Signed UKI boot path

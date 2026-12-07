@@ -1,6 +1,9 @@
 #!/bin/bash
-# Boot the GAP OS base image in QEMU and capture serial output.
+# Boot the GAP OS base image in QEMU and assert the boot marker.
 # Runs inside the build container (TCG is used when /dev/kvm is unavailable).
+#
+# The test exits as soon as the marker appears instead of waiting for the
+# full timeout, so a healthy boot is reported in seconds of guest time.
 
 set -euo pipefail
 
@@ -8,6 +11,7 @@ OUT="${OUT:-/work/out}"
 IMG="${1:-$OUT/gap-os-dev.img}"
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 LOG="$OUT/serial.log"
+MARKER="${MARKER:-GAP_OS_BOOT_OK}"
 
 [ -f "$IMG" ] || { echo "Image not found: $IMG" >&2; exit 1; }
 
@@ -35,8 +39,7 @@ fi
 echo "Booting $IMG with ${ACCEL[*]}"
 echo "Serial log: $LOG"
 
-set +e
-timeout "$BOOT_TIMEOUT" qemu-system-x86_64 \
+qemu-system-x86_64 \
   -machine q35 \
   "${ACCEL[@]}" \
   -m 2048 \
@@ -48,20 +51,29 @@ timeout "$BOOT_TIMEOUT" qemu-system-x86_64 \
   -display none \
   -serial "file:$LOG" \
   -monitor none \
-  -no-reboot
-STATUS=$?
-set -e
+  -no-reboot &
+QEMU_PID=$!
 
-if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 124 ]; then
-  echo "QEMU exited with status $STATUS" >&2
-fi
+cleanup() {
+  kill "$QEMU_PID" 2>/dev/null || true
+  wait "$QEMU_PID" 2>/dev/null || true
+}
+trap cleanup EXIT
 
-if grep -q "GAP_OS_BOOT_OK" "$LOG"; then
-  echo "BOOT CHECK: PASS (GAP_OS_BOOT_OK found)"
-  exit 0
-fi
+DEADLINE=$((SECONDS + BOOT_TIMEOUT))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+  if grep -q "$MARKER" "$LOG" 2>/dev/null; then
+    echo "BOOT CHECK: PASS ($MARKER found after ${SECONDS}s)"
+    exit 0
+  fi
+  if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+    echo "QEMU exited before the marker appeared"
+    break
+  fi
+  sleep 2
+done
 
-echo "BOOT CHECK: FAIL (GAP_OS_BOOT_OK not found)"
+echo "BOOT CHECK: FAIL ($MARKER not found within ${BOOT_TIMEOUT}s)"
 echo "Last 80 serial lines:"
 tail -80 "$LOG" || true
 exit 1
