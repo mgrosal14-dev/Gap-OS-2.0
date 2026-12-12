@@ -1,0 +1,80 @@
+Id=1
+VTNr=1
+Seat=seat0
+Remote=no
+Type=tty
+Active=yes
+Accepting client connections on sockets: QList("gap-gate")
+"applications.menu"  not found in  QList()
+kwin_decorations: Could not locate decoration plugin "org.kde.breeze"
+kwin_decorations: Could not locate decoration plugin "org.kde.kwin.aurorae"
+qt.qpa.wayland: QT_WAYLAND_TEXT_INPUT_PROTOCOL= ""
+qt.qpa.wayland: text input: register zwp_text_input_v1
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: text input: register zwp_text_input_v2
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: Using the 'layer-shell' shell integration
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: QT_WAYLAND_TEXT_INPUT_PROTOCOL= ""
+qt.qpa.wayland: Available client buffer integrations: QList("wayland-egl")
+qt.qpa.wayland: text input: register zwp_text_input_v1
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: text input: register zwp_text_input_v2
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: Using Wayland-EGL
+qt.qpa.wayland: Initializing client buffer integration "wayland-egl"
+qt.qpa.wayland: Using the 'xdg-shell' shell integration
+qt.qpa.wayland: using input method: QtWaylandClient::QWaylandInputContext
+qt.qpa.wayland: Available client buffer integrations: QList("wayland-egl")
+qt.qpa.wayland: Using Wayland-EGL
+qt.qpa.wayland: Initializing client buffer integration "wayland-egl"
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(0, 0) and QFlags<Qt::WindowState>(WindowNoState) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(0, 0) and QFlags<Qt::WindowState>(WindowNoState) , suspended  false
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(560, 340) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(560, 340) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+GAP_GATE_RESULT standalone PASS
+qml: GAP_INPUT_MOUSE 277,120
+qml: GAP_INPUT_KEYBOARD K
+GAP_GATE_RESULT mouse PASS
+GAP_GATE_RESULT keyboard PASS
+fixture samples: top panel 3130 Qt window 10201
+gap-screenshot: saved /home/gap/gate-screen.png 1280 x 800
+GAP_GATE_RESULT rendering PASS
+js: GAP_WM_RESULT window-create PASS GAP Gate Test Window
+js: GAP_WM_RESULT window-move PASS 72,114,560,340
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+js: GAP_WM_RESULT window-resize PASS 72,114,640,410
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(1280, 760) and QFlags<Qt::WindowState>(WindowMaximized|WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(1280, 760) and QFlags<Qt::WindowState>(WindowMaximized|WindowActive) , suspended  false
+js: GAP_WM_RESULT window-maximize PASS 0,40,1280,760
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+js: GAP_WM_RESULT window-unmaximize PASS 72,114,640,410
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowNoState) , suspended  true
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowNoState) , suspended  true
+js: GAP_WM_RESULT window-minimize PASS 72,114,640,410
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+js: GAP_WM_RESULT window-unminimize PASS 72,114,640,410
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowNoState) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowNoState) , suspended  false
+js: GAP_WM_RESULT desktop-switch-away PASS desktops=2
+qt.qpa.wayland: Received xdg_toplevel.configure with QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+qt.qpa.wayland: Applied pending xdg_toplevel configure event: QSize(640, 410) and QFlags<Qt::WindowState>(WindowActive) , suspended  false
+js: GAP_WM_RESULT desktop-switch-back PASS focused=true
+js: GAP_WM_DONE
+GAP_GATE_RESULT window-create PASS
+GAP_GATE_RESULT window-move PASS
+GAP_GATE_RESULT window-resize PASS
+GAP_GATE_RESULT window-maximize PASS
+GAP_GATE_RESULT window-unmaximize PASS
+GAP_GATE_RESULT window-minimize PASS
+GAP_GATE_RESULT window-unminimize PASS
+GAP_GATE_RESULT desktop-switch-away PASS
+GAP_GATE_RESULT desktop-switch-back PASS
+GAP_GATE_RESULT stability-start RUN
+fixture samples: top panel 3130 Qt window 14413
+gap-screenshot: saved /home/gap/gate-screen-stable.png 1280 x 800
+GAP_GATE_RESULT stability PASS
+QThreadStorage: Thread 0x5620676ef4c0 exited after QThreadStorage 7 destroyed

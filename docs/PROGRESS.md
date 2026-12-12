@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-12
 **Current phase:** Phase 2 — Bootable Base & Desktop Environment
-**Release status:** Phase 2A reached text login in QEMU. Phase 2C has a compositor test harness and awaits a recorded result.
+**Release status:** The base image boots in QEMU. The Phase 2A standalone KWin milestone passed on emulated DRM. GAP Shell and release integration are pending.
 
 Legend:
 
@@ -18,7 +18,7 @@ Legend:
 | Phase | Name | Status |
 | --- | --- | --- |
 | 1 | Identity & Architecture | **Complete (verified)** |
-| 2 | Bootable Base & Desktop Environment | **2A verified, 2B planned, 2C result pending** |
+| 2 | Bootable Base & Desktop Environment | **Base boot and standalone KWin verified** |
 | 3 | GAP Core Services | Not started |
 | 4 | File System & Hardware | Not started |
 | 5 | GAP Applications | Not started |
@@ -119,15 +119,19 @@ Legend:
 - [ ] Add Plymouth boot theme.
 - [ ] Convert to a signed UKI boot path.
 
-### Compositor gate
+### Phase 2A standalone KWin milestone
 - [x] Create the standalone compositor test harness with LayerShellQt and Qt test clients.
-- [ ] Run KWin without `plasmashell`.
-- [ ] Validate LayerShellQt panels.
-- [ ] Validate window list/workspace/snap state.
+- [x] Run KWin on the guest's DRM backend without `plasmashell`.
+- [x] Verify keyboard and mouse input delivery to a Qt Wayland client.
+- [x] Verify native window creation, move, resize, minimize, maximize, and restore.
+- [x] Switch away from and back to a virtual desktop and verify window focus.
+- [x] Validate rendering of the LayerShellQt panel and Qt app and record a second frame after the stability interval.
+- [x] Repeat the full test after a clean image rebuild through the Windows wrapper.
+- [x] Record failed attempts, fixes, and the passing run in the [Phase 2 record](phase-2.md).
+- [ ] Validate panel input, window-list integration, and snapping.
 - [ ] Validate XWayland.
-- [ ] Validate Qt app.
-- [ ] Validate screen capture/portals.
-- [ ] Document result and fallback.
+- [ ] Validate screenshot and screencast portals.
+- [ ] Repeat on a GPU-capable VM or native UEFI machine.
 
 ### GAP Shell v0.1
 - [ ] Top panel.
@@ -209,16 +213,16 @@ Legend:
 7. The logo wordmark currently uses a font stack; production outlines/embedding are pending.
 8. The boot animation is a concept, not an implementation.
 9. Hardware support is inherited from Linux in theory; nothing has been tested.
+10. The archived base image has ext4 summary discrepancies. The KWin gate also recorded a `virtio_gpu` warning at VM shutdown after all 14 assertions passed. [Phase 2 evidence](phase-2.md#phase-2a-milestone--standalone-kwin-validation)
 
 ---
 
 ## Next actions
 
-1. Build the Phase 2C compositor gate image with KWin, LayerShellQt, and the gate fixtures.
-2. Run the gate and capture a framebuffer screenshot as evidence.
-3. Pin the Debian snapshot and record the package manifest.
-4. Add the GAP Plymouth theme.
-5. Only start GAP Shell after the compositor gate passes.
+1. Pin the Debian snapshot and record the package manifest for Phase 2B.
+2. Complete the remaining compositor integration checks on the pinned image and repeat the stability test on a GPU-capable target.
+3. Add the GAP Plymouth theme and validate the UKI boot path.
+4. Start GAP Shell after the required compositor integration checks pass.
 
 ---
 

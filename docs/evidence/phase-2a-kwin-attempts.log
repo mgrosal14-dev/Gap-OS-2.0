@@ -1,0 +1,51 @@
+GAP OS Phase 2A — standalone KWin troubleshooting, 2026-12-12 (Singapore)
+
+Initial build: install: invalid user 'gap'
+
+QEMU attempt 1
+GAP_OS_BOOT_OK
+GAP_COMPOSITOR_DRM_UNAVAILABLE
+GAP_COMPOSITOR_BACKEND virtual
+GAP_GATE_RESULT standalone PASS
+GAP_GATE_RESULT mouse SKIP
+GAP_GATE_RESULT keyboard SKIP
+GAP_GATE_RESULT rendering FAIL
+GAP_GATE_RESULT window-create PASS
+GAP_GATE_RESULT window-move FAIL
+GAP_GATE_RESULT window-resize FAIL
+GAP_GATE_RESULT window-maximize PASS
+GAP_GATE_RESULT window-unmaximize PASS
+GAP_GATE_RESULT window-minimize PASS
+GAP_GATE_RESULT window-unminimize PASS
+GAP_GATE_RESULT desktop-switch-away PASS
+GAP_GATE_RESULT desktop-switch-back PASS
+GAP_GATE_RESULT stability-start RUN
+GAP_GATE_RESULT stability FAIL
+GAP_COMPOSITOR_FAIL required-checks
+kwin_core: Failed to activate /org/freedesktop/login1/session/_31 session. Maybe another compositor is running?
+kwin_wayland_drm: failed to open drm device at "/dev/dri/card0"
+KMS: DRM_IOCTL_MODE_CREATE_DUMB failed: Permission denied
+gap-screenshot: KWin rejected the request: org.freedesktop.DBus.Error.NoReply (Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.)
+
+QEMU attempt 2
+GAP_OS_BOOT_OK
+GAP_COMPOSITOR_DRM_UNAVAILABLE
+GAP_COMPOSITOR_BACKEND virtual
+GAP_GATE_RESULT standalone PASS
+GAP_GATE_RESULT mouse SKIP
+GAP_GATE_RESULT keyboard SKIP
+GAP_GATE_RESULT rendering PASS
+GAP_GATE_RESULT window-create PASS
+GAP_GATE_RESULT window-move PASS
+GAP_GATE_RESULT window-resize PASS
+GAP_GATE_RESULT window-maximize PASS
+GAP_GATE_RESULT window-unmaximize PASS
+GAP_GATE_RESULT window-minimize PASS
+GAP_GATE_RESULT window-unminimize PASS
+GAP_GATE_RESULT desktop-switch-away PASS
+GAP_GATE_RESULT desktop-switch-back PASS
+GAP_GATE_RESULT stability-start RUN
+GAP_GATE_RESULT stability PASS
+GAP_COMPOSITOR_FAIL required-checks
+kwin_core: Failed to activate /org/freedesktop/login1/session/_31 session. Maybe another compositor is running?
+kwin_wayland_drm: failed to open drm device at "/dev/dri/card0"

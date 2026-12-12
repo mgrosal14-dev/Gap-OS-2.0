@@ -26,5 +26,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zstd \
     && rm -rf /var/lib/apt/lists/*
 
+ARG WITH_GATE_GRAPHICS=0
+RUN if [ "$WITH_GATE_GRAPHICS" = 1 ]; then \
+      apt-get update && apt-get install -y --no-install-recommends \
+        qemu-system-gui xvfb libgl1-mesa-dri libegl-mesa0 \
+        && rm -rf /var/lib/apt/lists/*; \
+    fi
+
 WORKDIR /work
 ENTRYPOINT ["/bin/bash"]

@@ -1,8 +1,8 @@
-# GAP OS Image Build — Phase 2A
+# GAP OS Developer Image Build
 
 This directory builds the first **bootable GAP OS base image**. It is deliberately small: it proves the Debian foundation, kernel, initramfs, systemd, and UEFI boot path before the desktop is added.
 
-> **Status: Phase 2A boot-verified (2026-12-07).** The image boots under OVMF in QEMU and prints `GAP_OS_BOOT_OK` to the serial console. Evidence: [`docs/evidence/phase-2a-serial.log`](../docs/evidence/phase-2a-serial.log). The image does **not** contain GAP Shell, KWin, GAP apps, the installer, updates, or production security.
+> **Base boot verified (2026-12-07).** The base image boots under OVMF in QEMU and prints `GAP_OS_BOOT_OK` to the serial console. The separate standalone KWin test profile is documented below. [Archived base boot](../docs/evidence/phase-2a-serial.log)
 
 ---
 
@@ -126,20 +126,20 @@ The boot test exits as soon as the marker appears. The test does not prove the a
 
 ---
 
-## Phase 2C compositor gate image
+## Phase 2A standalone KWin test image
 
 `image/scripts/build-desktop-image.sh` builds `gap-os-gate.img` with a 5 GiB root partition. It adds:
 
 - KWin Wayland, standalone, with no Plasma Shell.
-- Qt 6 Wayland runtime and QML.
+- Qt 6 Wayland runtime, QML, and the Breeze test cursor.
 - LayerShellQt and its QML module.
-- XWayland and `x11-apps`.
+- Polkit for normal logind seat activation, plus XWayland and `x11-apps` for later integration checks.
 - The gate fixtures in `desktop/gate/`, installed to `/usr/local/share/gap-gate/`.
 - Autologin on tty1 running `gap-gate-session`.
 
-`image/scripts/run-compositor-gate.sh` boots the image with a virtio GPU, waits for `GAP_COMPOSITOR_READY` on the serial console, stops QEMU, and extracts `gate-screen.png` from the guest. The screenshot is taken inside the guest through KWin's `org.kde.KWin.ScreenShot2` D-Bus API by the small `gap-screenshot` helper, so it is the compositor's own output.
+The test builder runs QEMU with virgl, SDL, and an isolated Xvfb display. Mesa supplies host OpenGL in software, and the guest sees a DRM render node. QEMU runs with the guest network disconnected. The test uses its own Docker volume, `gap-os-kwin-validation`.
 
-The guest tries KWin's DRM backend first. This CI container's QEMU has no GPU/EGL display backend, so plain `virtio-vga` exposes no render node; in that case the session falls back to KWin's `--virtual` backend and records `GAP_COMPOSITOR_DRM_UNAVAILABLE` in the serial log. Real hardware takes the DRM path.
+The runner injects keyboard and tablet events through QMP and requires the Qt Wayland client to record their arrival. A KWin script asserts native window operations and focus across two desktops. The `gap-screenshot` helper captures two frames from KWin's ScreenShot2 D-Bus interface and checks for pixels from both test fixtures. The second frame follows a 20-second stability interval. The virtual compositor fallback can collect rendering and geometry diagnostics, and a skipped input test fails the full gate.
 
 Windows:
 
@@ -153,15 +153,17 @@ Linux:
 ./image/build-gate.sh
 ```
 
-Pass criteria:
+To rerun an image in the test volume, pass `-SkipBuild` on Windows or set `SKIP_BUILD=1` on Linux. `make gate` also builds and runs the image. The mirror currently resolves packages at build time. Use the recorded package manifest when comparing results between runs.
 
-- KWin creates its Wayland socket without Plasma Shell.
-- The LayerShellQt panel and the Qt client stay alive.
-- The serial log contains `GAP_COMPOSITOR_READY`.
-- `gate-screen.png` is a valid PNG larger than 5 KB, captured from the compositor.
-- `gate-session.log` contains the KWin backend and helper output.
+The wrappers export evidence to `out/` on a pass or a runtime failure:
 
-> **Status: gate scripts updated after the first run exposed a missing DRM render node; not yet re-run.**
+- `gate-serial.log` records the boot, backend, individual results, and `GAP_COMPOSITOR_READY` on success.
+- `gate-session.log` records seat activation, Qt input, window state, and screenshot checks.
+- `gate-input.log` records QEMU's input command replies.
+- `gate-screen.png` and `gate-screen-stable.png` show the compositor before and after the window and stability checks.
+- `gate-packages.tsv` records the guest package versions.
+
+See the [Phase 2 result](../docs/phase-2.md#phase-2a-milestone--standalone-kwin-validation) for recorded results and remaining integrations.
 
 ---
 
@@ -183,5 +185,5 @@ Pass criteria:
 2. Add package and Debian snapshot pinning.
 3. Add the GAP Plymouth theme.
 4. Convert the separate kernel/initrd boot to a signed UKI path.
-5. Install KWin and run the Phase 2C compositor gate.
-6. Only then build GAP Shell v0.1.
+5. Complete the remaining compositor integrations on the pinned build.
+6. Build GAP Shell v0.1 after those integrations pass.

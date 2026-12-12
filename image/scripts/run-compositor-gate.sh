@@ -1,18 +1,17 @@
 #!/bin/bash
-# Phase 2C compositor gate: boot the desktop image, wait for the gate marker,
-# extract the in-guest screenshot, and report pass/fail.
+# Boot the Phase 2A desktop test image, send input over QMP, and extract the
+# guest's test results and compositor screenshots.
 #
 # Runs inside the build container. The guest tries KWin's DRM backend first.
-# When QEMU cannot provide a render node (as in this CI container), the gate
-# falls back to KWin's virtual backend. The screenshot is captured inside the
-# guest through KWin's ScreenShot2 D-Bus API, so it is the compositor's actual
-# output rather than the text console framebuffer.
+# If the guest cannot acquire DRM, virtual output can record partial results.
+# Screenshots are captured inside the guest through KWin's ScreenShot2 API.
 
 set -euo pipefail
 
 OUT="${OUT:-/work/out}"
 IMG="${1:-$OUT/gap-os-gate.img}"
 GATE_TIMEOUT="${GATE_TIMEOUT:-600}"
+GATE_GRAPHICS="${GATE_GRAPHICS:-virgl}"
 LOG="$OUT/gate-serial.log"
 SHOT="$OUT/gate-screen.png"
 SESSION_LOG="$OUT/gate-session.log"
@@ -22,6 +21,7 @@ QMP="$OUT/gate-qmp.sock"
 INPUT_LOG="$OUT/gate-input.log"
 MOUNT_DIR=/mnt/gate-root
 
+rm -f "$LOG" "$SHOT" "$SESSION_LOG" "$STABLE_SHOT" "$PACKAGES" "$QMP" "$INPUT_LOG" "$OUT/gate-shutdown.log" "$OUT/gate-xvfb.log"
 [ -f "$IMG" ] || { echo "Image not found: $IMG" >&2; exit 1; }
 
 if [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
@@ -36,9 +36,9 @@ else
 fi
 
 cp "$OVMF_VARS" "$OUT/OVMF_VARS.fd"
-rm -f "$LOG" "$SHOT" "$SESSION_LOG" "$STABLE_SHOT" "$PACKAGES" "$QMP" "$INPUT_LOG" "$OUT/gate-shutdown.log"
 
 QEMU_PID=
+XVFB_PID=
 stop_qemu() {
   if [ -n "$QEMU_PID" ]; then
     if [ -S "$QMP" ] && kill -0 "$QEMU_PID" 2>/dev/null; then
@@ -58,6 +58,10 @@ stop_qemu() {
 
 cleanup() {
   stop_qemu
+  if [ -n "$XVFB_PID" ]; then
+    kill "$XVFB_PID" 2>/dev/null || true
+    wait "$XVFB_PID" 2>/dev/null || true
+  fi
   umount "$MOUNT_DIR" 2>/dev/null || true
   rm -f "$QMP"
 }
@@ -67,7 +71,7 @@ extract_artifacts() {
   local start offset
 
   # A failed boot on a reused image must never export a previous run's evidence.
-  grep -q '^GAP_GATE_SESSION_START' "$LOG" 2>/dev/null || return 1
+  grep -q 'GAP_GATE_SESSION_START' "$LOG" 2>/dev/null || return 1
 
   start="$(sgdisk -p "$IMG" | awk '$1 == 2 { print $2; exit }')"
   if [ -z "$start" ]; then
@@ -90,18 +94,39 @@ extract_artifacts() {
 }
 
 echo "Booting gate image $IMG"
+case "$GATE_GRAPHICS" in
+  virtio) graphics=(-device virtio-vga -display none) ;;
+  virgl)
+    # The gate container has its own X socket. Mesa provides the host GL
+    # context in software, while KWin still sees a DRM render node in the guest.
+    export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
+    Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp > "$OUT/gate-xvfb.log" 2>&1 &
+    XVFB_PID=$!
+    for _ in $(seq 1 50); do
+      [ ! -S /tmp/.X11-unix/X99 ] || break
+      kill -0 "$XVFB_PID" 2>/dev/null || break
+      sleep 0.2
+    done
+    if [ ! -S /tmp/.X11-unix/X99 ]; then
+      cat "$OUT/gate-xvfb.log" >&2
+      echo 'Could not start the virtual X display for virgl' >&2
+      exit 1
+    fi
+    graphics=(-device virtio-vga-gl -display sdl,gl=on)
+    ;;
+  *) echo "Unknown GATE_GRAPHICS: $GATE_GRAPHICS" >&2; exit 2 ;;
+esac
 qemu-system-x86_64 \
   -machine q35 \
   -accel tcg -cpu max \
   -m 3072 -smp 4 \
   -vga none \
-  -device virtio-vga \
+  "${graphics[@]}" \
   -device qemu-xhci -device usb-tablet \
   -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
   -drive if=pflash,format=raw,file="$OUT/OVMF_VARS.fd" \
   -drive file="$IMG",format=raw,if=virtio \
   -net none \
-  -display none \
   -serial "file:$LOG" \
   -qmp "unix:$QMP,server=on,wait=off" \
   -monitor none \

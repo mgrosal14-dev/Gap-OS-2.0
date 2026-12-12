@@ -8,7 +8,7 @@
 
 GAP OS is a Linux-based operating system distribution with its own desktop environment, visual identity, system services, applications, installer, and update model. It is not a website, a desktop simulator, or a themed browser page.
 
-> **Current status — Phase 1 complete.** Phase 2A has a developer disk image that boots to a text login in QEMU under UEFI, using Debian's kernel. The Phase 2C compositor test harness is in place and its result is pending. [Boot evidence](docs/evidence/phase-2a-serial.log) · [Progress checklist](docs/PROGRESS.md)
+> **Current status — standalone KWin verified.** The developer base boots under UEFI in QEMU. The separate Phase 2A test image ran standalone KWin on emulated DRM and passed input, window management, virtual desktops, rendering, and stability checks. [Phase 2 evidence](docs/phase-2.md) · [Progress checklist](docs/PROGRESS.md)
 
 ---
 
@@ -66,7 +66,8 @@ Phase 2 developer milestones:
 - [x] QEMU serial boot-test script
 - [x] Verified boot marker from the built image
 - [x] Standalone KWin test harness and Qt/QML test clients
-- [ ] Verify the standalone compositor before starting GAP Shell
+- [x] Verify the standalone compositor on emulated DRM
+- [ ] Complete snapping, XWayland client, and portal integration checks before starting GAP Shell
 - [ ] Pinned Debian snapshot and package lock
 - [ ] GAP Plymouth boot theme
 - [ ] Signed UKI boot path

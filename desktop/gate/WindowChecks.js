@@ -24,7 +24,7 @@ const steps = [
             step = steps.length;
             return;
         }
-        originalGeometry = window.frameGeometry;
+        originalGeometry = { x: window.x, y: window.y, width: window.width, height: window.height };
         window.frameGeometry = { x: 72, y: 114, width: window.width, height: window.height };
     },
     () => {

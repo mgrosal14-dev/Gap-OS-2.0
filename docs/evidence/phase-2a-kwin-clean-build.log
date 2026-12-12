@@ -1,0 +1,24 @@
+==> Running profile post-config: /src/image/scripts/configure-desktop.sh
+==> Build complete
+Root UUID: 3b79a86e-d77f-4196-b21f-d8dabb592863
+Booting gate image /work/out/gap-os-gate.img
+Compositor marker found after 83s; stopping QEMU
+Screenshot: /work/out/gate-screen.png (25449 bytes)
+GAP_COMPOSITOR_BACKEND drm
+GAP_GATE_RESULT standalone PASS
+GAP_GATE_RESULT mouse PASS
+GAP_GATE_RESULT keyboard PASS
+GAP_GATE_RESULT rendering PASS
+GAP_GATE_RESULT window-create PASS
+GAP_GATE_RESULT window-move PASS
+GAP_GATE_RESULT window-resize PASS
+GAP_GATE_RESULT window-maximize PASS
+GAP_GATE_RESULT window-unmaximize PASS
+GAP_GATE_RESULT window-minimize PASS
+GAP_GATE_RESULT window-unminimize PASS
+GAP_GATE_RESULT desktop-switch-away PASS
+GAP_GATE_RESULT desktop-switch-back PASS
+GAP_GATE_RESULT stability-start RUN
+GAP_GATE_RESULT stability PASS
+GAP_COMPOSITOR_READY
+GATE CHECK: PASS (standalone compositor, input, window management, desktops, rendering and stability)

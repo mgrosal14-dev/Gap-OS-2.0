@@ -1,6 +1,6 @@
 # Phase 2 — Bootable Base & Desktop Environment
 
-**Status:** 2A boot verified. 2B planned. 2C harness implemented and awaiting a recorded result. 2D planned.
+**Status:** Base boot and standalone KWin verified in QEMU. Base hardening, the remaining compositor integrations, and GAP Shell are pending.
 **Goal:** Produce the first real GAP OS developer image: it boots in a VM, logs in, runs a minimal GAP Shell, and manages real windows.
 
 This document tracks Phase 2 in four gated sub-phases. A sub-phase is only marked complete when its exit test passes and the result is recorded here.
@@ -74,22 +74,39 @@ Planned work, not started:
 
 ## 2C. Compositor gate
 
-Gate harness built; result pending:
+### Phase 2A milestone — standalone KWin validation
 
-- [x] Install KWin and its Wayland dependencies without Plasma Shell.
-- [x] Start `kwin_wayland` standalone with a LayerShellQt panel and a Qt 6 client.
-- [ ] Validate LayerShellQt panel placement and input.
-- [ ] Validate window list, workspace events, snapping, and focus.
-- [ ] Validate XWayland.
-- [ ] Validate a Qt 6 app rendering.
-- [ ] Validate screencast and screenshot portals.
-- [ ] Document pass/fail and the fallback decision (Wayfire or a maintained KWin fork).
+The December 12 validation brief calls this test Phase 2A. This section retains the original Phase 2C location in the roadmap and the earlier base-boot record remains above.
 
-The gate session prefers KWin's DRM backend. The Windows Docker CI host has no `/dev/kvm`, GPU, or QEMU EGL display backend, so plain `virtio-vga` exposes no DRM render node and KWin's DRM backend cannot start. The session therefore falls back to KWin's supported `--virtual` backend for the CI gate and records `GAP_COMPOSITOR_DRM_UNAVAILABLE`. This validates the standalone compositor, LayerShellQt, and Qt client path, but not the DRM modeset path; that must be validated on real hardware or a GPU-capable VM.
+The original `gap-os-dev.img` was inspected read-only. It has an EFI system partition, an ext4 root, and 145 installed packages from Debian 13.8. Its package database shows Linux `6.12.117-1` and systemd `257.13-1~deb13u1`. The compositor runs from a separate test disk. The source image SHA-256 stayed `53b752427271f45ef678d54ef8f1f625f1c7f6830f33c3d6656566b52a6fcc1d` before and after inspection. [Base image package inventory](evidence/phase-2a-kwin-base-packages.tsv)
 
-The gate captures its proof inside the guest through KWin's `org.kde.KWin.ScreenShot2` D-Bus API using the small `gap-screenshot` helper. A QEMU framebuffer screendump would only show the text console when KWin uses the virtual backend.
+The standalone test passed on December 12 and passed again after a clean rebuild through `image/build-gate.ps1`. The clean run recorded 14 passes, zero failures, and zero skips. It used Debian's `kwin-wayland` `4:6.3.6-1+deb13u1`, `qt6-wayland` `6.8.2-4`, LayerShellQt `6.3.4-1`, libinput `1.28.1-1+deb13u1`, and `polkitd` `126-2`. [Clean build record](evidence/phase-2a-kwin-clean-build.log) · [Gate package inventory](evidence/phase-2a-kwin-packages.tsv)
 
-**Exit test:** KWin runs as a standalone Wayland compositor, hosts a LayerShellQt panel and a Qt app, and handles window management — or the failure is documented and a fallback is chosen before any shell work begins.
+| Check | Recorded result |
+| --- | --- |
+| Boot and standalone KWin | Pass. QEMU 10.0.13 with OVMF and a software-backed virgl GPU booted the Debian 13 GAP gate image. KWin 6.3.6 ran on its DRM backend in the active `seat0` session without `plasmashell`. |
+| Keyboard and mouse | Pass. QEMU submitted a USB tablet click and a keyboard `K` event. The native Qt Wayland client recorded receipt of both. |
+| Window operations | Pass. KWin found the Qt window, moved it, applied a resize, maximized it, minimized it, and restored its size and focus. The test used KWin's scripting API to drive the window manager. |
+| Virtual desktops | Pass. KWin switched between two desktops, dropped focus on the inactive desktop, and restored it on return. |
+| Rendering | Pass. KWin's captured output contains the LayerShellQt panel and native Qt window. The maximized frame starts below the panel's reserved 40 px. |
+| Stability smoke test | Pass. KWin and both Qt clients stayed alive through the interaction checks and a 20-second observation period. A second compositor frame contained both fixtures. |
+
+The initial clean build tried to resolve the guest user `gap` on the host. Creating the log directory inside the target root fixed the build failure. The first runtime attempt used virtual output and hit capture timeouts. Software rendering for the Qt fixtures restored frame capture, and copying the original geometry values corrected the movement and resize assertions. The next run had a virgl render node, but logind still refused to activate the session. Adding `polkitd` let KWin acquire the DRM seat and made the real input test possible. [Early failure records](evidence/phase-2a-kwin-attempts.log)
+
+The archived base image had a pending ext4 journal. Journal replay on a disposable copy cleared the directory and bitmap errors, with free-block and free-inode count discrepancies still reported. The passing compositor run also recorded a guest `virtio_gpu` warning during shutdown, after the stability result. Track both findings under image hardening and GPU validation. [Filesystem diagnostics](evidence/phase-2a-kwin-base-filesystem.log) · [Serial log](evidence/phase-2a-kwin-serial.log)
+
+[Session log](evidence/phase-2a-kwin-session.log) · [QEMU input log](evidence/phase-2a-kwin-input.log) · [Initial compositor frame](evidence/phase-2a-kwin-screen.png) · [Stability compositor frame](evidence/phase-2a-kwin-screen-stable.png)
+
+The runner preserves a virtual-output fallback for diagnostics. It marks input skipped on that backend, which makes the full gate fail. See the [build and rerun instructions](../image/README.md#phase-2a-standalone-kwin-test-image).
+
+### Remaining desktop integration checks
+
+- [ ] Exercise panel input and compositor window-list and snapping integration.
+- [ ] Launch and manage an XWayland client.
+- [ ] Validate screenshot and screencast through desktop portals.
+- [ ] Repeat the gate on a GPU-capable VM or native UEFI machine with a longer stability run.
+
+Retain KWin for Phase 2B. Pin the Debian snapshot and package manifest, then use the pinned image for the remaining integration checks before starting GAP Shell.
 
 ---
 

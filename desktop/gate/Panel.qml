@@ -22,9 +22,9 @@ Window {
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
 
     Row {
-        anchors.fill: parent
+        anchors.left: parent.left
         anchors.leftMargin: 16
-        anchors.rightMargin: 16
+        height: parent.height
         spacing: 12
 
         Text {
@@ -40,16 +40,15 @@ Window {
             font.pixelSize: 14
             anchors.verticalCenter: parent.verticalCenter
         }
-        Item {
-            width: Math.max(0, parent.width - 260)
-            height: 1
-        }
-        Text {
-            text: "layer-shell panel"
-            color: "#9AA6BF"
-            font.pixelSize: 13
-            anchors.verticalCenter: parent.verticalCenter
-        }
+    }
+
+    Text {
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.verticalCenter: parent.verticalCenter
+        text: "layer-shell panel"
+        color: "#9AA6BF"
+        font.pixelSize: 13
     }
 
     Rectangle {

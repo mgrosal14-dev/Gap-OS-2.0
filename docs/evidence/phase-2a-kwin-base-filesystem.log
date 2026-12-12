@@ -1,0 +1,86 @@
+Original root partition, read-only check
+e2fsck 1.47.2 (1-Jan-2025)
+Warning: skipping journal recovery because doing a read-only filesystem check.
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Entry 'efi' in / (2) references inode 16777 found in group 2's unused inodes area.
+Fix? no
+
+Entry 'efi' in / (2) has deleted/unused inode 16777.  Clear? no
+
+Entry 'efi' in / (2) has an incorrect filetype (was 2, should be 0).
+Fix? no
+
+Entry 'random-seed' in /var/lib/systemd (16726) references inode 16774 found in group 2's unused inodes area.
+Fix? no
+
+Entry 'random-seed' in /var/lib/systemd (16726) has deleted/unused inode 16774.  Clear? no
+
+Entry 'random-seed' in /var/lib/systemd (16726) has an incorrect filetype (was 1, should be 0).
+Fix? no
+
+Entry 'database' in /var/lib/systemd/catalog (16727) references inode 16778 found in group 2's unused inodes area.
+Fix? no
+
+Entry 'database' in /var/lib/systemd/catalog (16727) has deleted/unused inode 16778.  Clear? no
+
+Entry 'database' in /var/lib/systemd/catalog (16727) has an incorrect filetype (was 1, should be 0).
+Fix? no
+
+Entry 'defa0ee74f27459b998ba77764c3b117' in /var/log/journal (16762) references inode 16775 found in group 2's unused inodes area.
+Fix? no
+
+Entry 'defa0ee74f27459b998ba77764c3b117' in /var/log/journal (16762) has deleted/unused inode 16775.  Clear? no
+
+Entry 'defa0ee74f27459b998ba77764c3b117' in /var/log/journal (16762) has an incorrect filetype (was 2, should be 0).
+Fix? no
+
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Inode 2 ref count is 19, should be 18.  Fix? no
+
+Unattached inode 16728
+Connect to /lost+found? no
+
+Inode 16762 ref count is 3, should be 2.  Fix? no
+
+Pass 5: Checking group summary information
+Block bitmap differences:  +(20965--20966) -(170476--170477) -(170496--170497) -(171008--171065) -(171522--171523) -(180224--182270)
+Fix? no
+
+Free blocks count wrong for group #0 (0, counted=2).
+Fix? no
+
+Free blocks count wrong for group #5 (26132, counted=24077).
+Fix? no
+
+Free blocks count wrong (594690, counted=592637).
+Fix? no
+
+Block bitmap differences: Group 0 block bitmap does not match checksum.
+IGNORED.
+Group 5 block bitmap does not match checksum.
+IGNORED.
+Feature orphan_present is set but orphan file is clean.
+Clear? no
+
+
+GAPROOT: ********** WARNING: Filesystem still has errors **********
+
+GAPROOT: 16773/196608 files (0.1% non-contiguous), 191742/786432 blocks
+
+Journal replay on a disposable copy, followed by a read-only check
+GAPROOT: recovering journal
+e2fsck 1.47.2 (1-Jan-2025)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+Free blocks count wrong (594690, counted=592635).
+Fix? no
+
+Free inodes count wrong (179835, counted=179820).
+Fix? no
+
+GAPROOT: 16773/196608 files (0.1% non-contiguous), 191742/786432 blocks

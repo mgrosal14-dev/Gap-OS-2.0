@@ -1,5 +1,5 @@
 #!/bin/bash
-# GAP OS Phase 2C compositor gate session.
+# GAP OS Phase 2A standalone KWin validation session.
 #
 # Runs on tty1 after autologin. Starts KWin standalone (no Plasma Shell),
 # then a LayerShellQt panel and a normal Qt 6 Wayland client. Captures the
@@ -19,6 +19,7 @@ export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=GAP-Gate
 export QT_QPA_PLATFORM=wayland
 export QT_LOGGING_RULES="qt.qpa.wayland=true;js.debug=true"
+export XCURSOR_THEME=breeze_cursors XCURSOR_SIZE=24
 
 # Gate-only escape hatch. The helper has a desktop file, but KService's cache
 # is not built in this minimal image. Real GAP screenshots use the permission
@@ -55,6 +56,8 @@ marker() {
 }
 
 marker "GAP_GATE_SESSION_START"
+loginctl show-session self -p Id -p Seat -p VTNr -p Active -p Type -p Remote
+loginctl --no-ask-password activate self
 dpkg-query -W -f='${Package}\t${Version}\n' > "$LOG_DIR/packages.tsv"
 rm -f "$SHOT" /home/gap/gate-screen-stable.png
 
@@ -121,10 +124,8 @@ try_kwin() {
     return 1
 }
 
-# Prefer the real DRM backend. The CI container's QEMU has no GPU/EGL display
-# backend, so plain virtio-vga provides no render node and this is expected to
-# fall through to KWin's virtual backend. On real hardware the first branch is
-# the one that runs.
+# Use the DRM backend for the full gate, including libinput. Virtual output
+# can still provide compositor diagnostics if the guest cannot acquire DRM.
 if try_kwin drm drm; then
     :
 elif try_kwin drm-qpainter drm Q; then

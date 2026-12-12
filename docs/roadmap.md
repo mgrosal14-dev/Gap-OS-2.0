@@ -56,7 +56,7 @@ Establish the product identity, technical foundation, and development discipline
 
 ## Phase 2 - Bootable Base & Desktop Environment (v0.1)
 
-**Status:** 2A boot verified. The [Phase 2 record](phase-2.md) tracks base hardening, compositor validation, and shell work.
+**Status:** Base boot and standalone KWin verified in QEMU. The [Phase 2 record](phase-2.md) tracks base hardening, remaining compositor integrations, and shell work.
 
 ### Goal
 Produce the first real GAP OS developer image: it boots in a VM, logs in, runs a minimal GAP Shell, and manages real windows.
@@ -377,4 +377,4 @@ Ship a release that is honest about what works.
 
 ## Next milestone
 
-Run the Phase 2C compositor gate and record which checks pass for standalone KWin, the LayerShellQt panel, and the Qt test client. Validate the required window-management and portal paths before starting GAP Shell. Track the Debian snapshot and boot branding under Phase 2B. [Phase 2 details](phase-2.md)
+Pin the Debian snapshot for Phase 2B. Use the pinned image for XWayland, snapping, and portal integration checks and a longer compositor test on a GPU-capable target. [Phase 2 details](phase-2.md)

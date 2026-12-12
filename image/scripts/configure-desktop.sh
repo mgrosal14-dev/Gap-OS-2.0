@@ -1,5 +1,5 @@
 #!/bin/bash
-# Post-configuration for the Phase 2C "desktop" profile.
+# Post-configuration for the standalone KWin test profile.
 #
 # Installs the compositor gate fixtures and an autologin session on tty1.
 # Runs inside the build container with the target root filesystem as $1.
@@ -23,6 +23,9 @@ chroot "$ROOTFS" install -d -o gap -g gap -m 0755 /var/log/gap-gate
 # dialout allows the session to write markers to the serial console.
 chroot "$ROOTFS" getent group render >/dev/null || chroot "$ROOTFS" groupadd -r render
 chroot "$ROOTFS" usermod -aG video,render,dialout gap
+# The gate owns the serial output. A login prompt can splice terminal bytes
+# into the test records and is unnecessary on this isolated test profile.
+ln -sf /dev/null "$ROOTFS/etc/systemd/system/serial-getty@ttyS0.service"
 
 # Autologin on tty1 so the gate session runs without a manual login.
 install -d -m 0755 "$ROOTFS/etc/systemd/system/getty@tty1.service.d"
@@ -49,11 +52,14 @@ Rows=1
 
 [Windows]
 Placement=Centered
+
+[Plugins]
+overviewEnabled=false
 EOF
 chroot "$ROOTFS" chown gap:gap /home/gap/.config /home/gap/.config/kwinrc
 
 cat > "$ROOTFS/etc/gap-gate-profile" <<'EOF'
-GAP OS Phase 2C compositor gate profile
+GAP OS Phase 2A standalone KWin validation profile
 Compositor: kwin_wayland (standalone, no Plasma Shell)
 Panel: LayerShellQt QML fixture
 Client: Qt 6 Wayland QML fixture
