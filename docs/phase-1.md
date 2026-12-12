@@ -90,7 +90,7 @@ Phase 1 does not:
 - [x] Wallpaper sample exists.
 
 ### Honesty
-- [x] README states that no bootable image exists.
+- [x] README distinguishes Phase 1 deliverables from the recorded Phase 2 boot milestone.
 - [x] Architecture states that GAP Kernel is Linux, not a new kernel.
 - [x] Security documentation lists limitations.
 - [x] Roadmap does not mark future phases as complete.

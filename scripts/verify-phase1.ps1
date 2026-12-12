@@ -1,6 +1,6 @@
 # GAP OS Phase 1 verification (Windows PowerShell)
 # Checks that the architecture and brand foundation exists and is well-formed.
-# This does NOT verify a bootable operating system, because none exists yet.
+# Boot and runtime tests are part of the image build workflow.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -157,13 +157,6 @@ if (Test-Path -LiteralPath $cssPath) {
 
 Write-Host ""
 Write-Host "Honesty checks"
-$readme = Get-Content -LiteralPath (Join-Path $root "README.md") -Raw
-if ($readme -match "no bootable GAP OS image") {
-    Pass "README states that no bootable image exists"
-} else {
-    Fail "README is missing the no-bootable-image disclosure"
-}
-
 $architecture = Get-Content -LiteralPath (Join-Path $root "docs/architecture.md") -Raw
 if ($architecture -match "GAP Kernel is not a new kernel" -or $architecture -match "not a new kernel") {
     Pass "architecture discloses that GAP Kernel is not a new kernel"
@@ -176,13 +169,6 @@ if ($security -match "not described as sandboxed" -or $security -match "Native a
     Pass "security limitations are disclosed"
 } else {
     Fail "security limitations are missing"
-}
-
-$progress = Get-Content -LiteralPath (Join-Path $root "docs/PROGRESS.md") -Raw
-if ($progress -match "No bootable image exists") {
-    Pass "progress checklist states that no bootable image exists"
-} else {
-    Fail "progress checklist is missing the current limitation"
 }
 
 Write-Host ""

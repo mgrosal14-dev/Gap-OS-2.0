@@ -43,7 +43,7 @@ Establish the product identity, technical foundation, and development discipline
 - [x] Architecture and ADRs reviewed and internally consistent.
 - [x] Logo and design tokens exist and validate.
 - [x] Roadmap has testable exit criteria.
-- [x] No bootable-OS claim is made.
+- [x] Phase 1 deliverables are documented separately from later boot evidence.
 - [x] Phase 2 prerequisites and technical gates are documented.
 
 ### Non-goals
@@ -56,7 +56,7 @@ Establish the product identity, technical foundation, and development discipline
 
 ## Phase 2 - Bootable Base & Desktop Environment (v0.1)
 
-**Status:** In progress (2A — build laboratory and base image)
+**Status:** 2A boot verified. The [Phase 2 record](phase-2.md) tracks base hardening, compositor validation, and shell work.
 
 ### Goal
 Produce the first real GAP OS developer image: it boots in a VM, logs in, runs a minimal GAP Shell, and manages real windows.
@@ -375,13 +375,6 @@ Ship a release that is honest about what works.
 
 ---
 
-## Immediate next step
+## Next milestone
 
-Phase 2 begins with the build laboratory and a **compositor gate**:
-
-1. Create a Debian 13 build VM.
-2. Build a minimal Debian image with GAP identity.
-3. Validate KWin + LayerShellQt + GAP Shell without Plasma Shell.
-4. Only then invest in the full shell.
-
-This gate prevents months of work on an assumption that may not hold.
+Run the Phase 2C compositor gate and record which checks pass for standalone KWin, the LayerShellQt panel, and the Qt test client. Validate the required window-management and portal paths before starting GAP Shell. Track the Debian snapshot and boot branding under Phase 2B. [Phase 2 details](phase-2.md)

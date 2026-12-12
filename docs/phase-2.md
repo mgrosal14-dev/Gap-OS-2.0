@@ -1,6 +1,6 @@
 # Phase 2 — Bootable Base & Desktop Environment
 
-**Status:** In progress — 2A (build laboratory + base image) built and under boot test.
+**Status:** 2A boot verified. 2B planned. 2C harness implemented and awaiting a recorded result. 2D planned.
 **Goal:** Produce the first real GAP OS developer image: it boots in a VM, logs in, runs a minimal GAP Shell, and manages real windows.
 
 This document tracks Phase 2 in four gated sub-phases. A sub-phase is only marked complete when its exit test passes and the result is recorded here.

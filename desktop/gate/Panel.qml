@@ -4,7 +4,7 @@
 // LayerShellQt surface, reserve screen space, and render a Qt Quick scene.
 import QtQuick
 import QtQuick.Window
-import org.kde.layershell
+import org.kde.layershell as LayerShell
 
 Window {
     id: panel

@@ -12,14 +12,13 @@ set -u
 
 LOG_DIR=/var/log/gap-gate
 mkdir -p "$LOG_DIR"
-exec >>"$LOG_DIR/session.log" 2>&1
-set -x
+exec >"$LOG_DIR/session.log" 2>&1
 
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=GAP-Gate
 export QT_QPA_PLATFORM=wayland
-export QT_LOGGING_RULES="qt.qpa.wayland=true"
+export QT_LOGGING_RULES="qt.qpa.wayland=true;js.debug=true"
 
 # Gate-only escape hatch. The helper has a desktop file, but KService's cache
 # is not built in this minimal image. Real GAP screenshots use the permission
@@ -34,8 +33,11 @@ chmod 700 "$XDG_RUNTIME_DIR"
 # whether systemd's user manager has started dbus.socket yet.
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/gap-gate-bus"
 rm -f "$XDG_RUNTIME_DIR/gap-gate-bus"
-dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" \
-    --fork --print-pid > "$LOG_DIR/dbus.pid" 2>/dev/null || true
+if ! dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" \
+    --fork --print-pid > "$LOG_DIR/dbus.pid"; then
+    printf '%s\n' 'GAP_COMPOSITOR_FAIL session-bus' > /dev/ttyS0
+    exit 1
+fi
 
 GATE_DIR=/usr/local/share/gap-gate
 SOCKET=gap-gate
@@ -53,10 +55,13 @@ marker() {
 }
 
 marker "GAP_GATE_SESSION_START"
+dpkg-query -W -f='${Package}\t${Version}\n' > "$LOG_DIR/packages.tsv"
+rm -f "$SHOT" /home/gap/gate-screen-stable.png
 
 start_kwin() {
     local backend="$1"
     local compose="${2:-}"
+    local deadline=$((SECONDS + 45))
     local -a args=(--xwayland --no-lockscreen --socket "$SOCKET")
 
     case "$backend" in
@@ -76,11 +81,12 @@ start_kwin() {
     # Wait for the socket, then verify KWin is still alive. A compositor that
     # creates its socket and immediately exits (for example because its DRM
     # backend found no render node) must not be treated as ready.
-    for _ in $(seq 1 300); do
-        if [ -S "$XDG_RUNTIME_DIR/$SOCKET" ]; then
+    while [ "$SECONDS" -lt "$deadline" ]; do
+        if [ -S "$XDG_RUNTIME_DIR/$SOCKET" ] &&
+            busctl --user --timeout=2 status org.kde.KWin >/dev/null 2>&1; then
             sleep 2
-            kill -0 "$KWIN_PID" 2>/dev/null && return 0
-            return 1
+            kill -0 "$KWIN_PID" 2>/dev/null
+            return $?
         fi
         kill -0 "$KWIN_PID" 2>/dev/null || return 1
         sleep 0.2
@@ -107,6 +113,7 @@ try_kwin() {
     local compose="${3:-}"
 
     if start_kwin "$backend" "$compose"; then
+        BACKEND="$backend"
         marker "GAP_COMPOSITOR_BACKEND $label"
         return 0
     fi
@@ -136,6 +143,7 @@ else
 fi
 
 export WAYLAND_DISPLAY="$SOCKET"
+export QT_QUICK_BACKEND=software
 
 QT_WAYLAND_SHELL_INTEGRATION=layer-shell qml6 "$GATE_DIR/Panel.qml" &
 PANEL_PID=$!
@@ -143,30 +151,68 @@ PANEL_PID=$!
 qml6 "$GATE_DIR/TestWindow.qml" &
 APP_PID=$!
 
-sleep 10
+session_alive() {
+    kill -0 "$KWIN_PID" "$PANEL_PID" "$APP_PID" 2>/dev/null && ! pgrep -x plasmashell >/dev/null
+}
 
-STATUS=0
-kill -0 "$KWIN_PID" 2>/dev/null || STATUS=1
-kill -0 "$PANEL_PID" 2>/dev/null || STATUS=1
-kill -0 "$APP_PID" 2>/dev/null || STATUS=1
+result() {
+    local line="GAP_GATE_RESULT $1 $2"
+    printf '%s\n' "$line"
+    marker "$line"
+}
 
-SHOT_SIZE=0
-if [ "$STATUS" -eq 0 ]; then
-    rm -f "$SHOT"
-    if gap-screenshot "$SHOT"; then
-        sync
-    fi
-    SHOT_SIZE=$(stat -c %s "$SHOT" 2>/dev/null || echo 0)
+sleep 8
+if ! session_alive; then
+    marker "GAP_COMPOSITOR_FAIL client-exited-or-plasma-running"
+    tail -60 "$LOG_DIR/session.log" > "$CONSOLE"
+    exit 1
+fi
+result standalone PASS
+
+if [ "$BACKEND" = drm ]; then
+    marker "GAP_GATE_INPUT_READY"
+    for _ in $(seq 1 25); do
+        if grep -q 'GAP_INPUT_MOUSE' "$LOG_DIR/session.log" && grep -q 'GAP_INPUT_KEYBOARD K' "$LOG_DIR/session.log"; then
+            break
+        fi
+        sleep 1
+    done
+    grep -q 'GAP_INPUT_MOUSE' "$LOG_DIR/session.log" && result mouse PASS || result mouse FAIL
+    grep -q 'GAP_INPUT_KEYBOARD K' "$LOG_DIR/session.log" && result keyboard PASS || result keyboard FAIL
+else
+    result mouse SKIP
+    result keyboard SKIP
 fi
 
-if [ "$STATUS" -ne 0 ]; then
-    marker "GAP_COMPOSITOR_FAIL client-exited"
-    tail -60 "$LOG_DIR/session.log" > "$CONSOLE" 2>/dev/null || true
-elif [ "$SHOT_SIZE" -lt 5000 ]; then
-    marker "GAP_COMPOSITOR_FAIL screenshot-missing"
-    tail -60 "$LOG_DIR/session.log" > "$CONSOLE" 2>/dev/null || true
+if timeout 45 gap-screenshot "$SHOT" --verify-fixtures; then
+    result rendering PASS
+else
+    result rendering FAIL
+fi
+
+script_id=$(busctl --user --timeout=10 call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$GATE_DIR/WindowChecks.js" gap-window-checks)
+if [[ "$script_id" =~ ^i\ ([0-9]+)$ ]] &&
+    busctl --user --timeout=10 call org.kde.KWin "/Scripting/Script${BASH_REMATCH[1]}" org.kde.kwin.Script run; then
+    for _ in $(seq 1 25); do
+        grep -q 'GAP_WM_DONE' "$LOG_DIR/session.log" && break
+        sleep 1
+    done
+fi
+for test in window-create window-move window-resize window-maximize window-unmaximize window-minimize window-unminimize desktop-switch-away desktop-switch-back; do
+    grep -q "GAP_WM_RESULT $test PASS " "$LOG_DIR/session.log" && result "$test" PASS || result "$test" FAIL
+done
+
+result stability-start RUN
+sleep 20
+if session_alive && timeout 45 gap-screenshot /home/gap/gate-screen-stable.png --verify-fixtures && session_alive; then
+    result stability PASS
+else
+    result stability FAIL
+fi
+sync
+if grep -Eq '^GAP_GATE_RESULT [a-z-]+ (FAIL|SKIP)$' "$LOG_DIR/session.log"; then
+    marker "GAP_COMPOSITOR_FAIL required-checks"
 else
     marker "GAP_COMPOSITOR_READY"
 fi
-
-wait
+wait "$KWIN_PID"

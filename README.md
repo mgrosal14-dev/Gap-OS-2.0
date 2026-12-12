@@ -8,7 +8,7 @@
 
 GAP OS is a Linux-based operating system distribution with its own desktop environment, visual identity, system services, applications, installer, and update model. It is not a website, a desktop simulator, or a themed browser page.
 
-> **Current status: Phase 2A complete — base image boots.** A Debian 13 base image with GAP identity, kernel, initramfs, systemd, and UEFI systemd-boot boots to a login prompt in QEMU. There is **no GAP desktop, installer, update service, or release image yet**.
+> **Current status — Phase 1 complete.** Phase 2A has a developer disk image that boots to a text login in QEMU under UEFI, using Debian's kernel. The Phase 2C compositor test harness is in place and its result is pending. [Boot evidence](docs/evidence/phase-2a-serial.log) · [Progress checklist](docs/PROGRESS.md)
 
 ---
 
@@ -25,7 +25,7 @@ The product is built from four parts:
 | **GAP Shell** | The signature desktop environment: panel, dock, launcher, widgets, window controls, notifications, and quick settings. |
 | **GAP Apps** | Native applications built on a shared Qt/QML framework, with Flatpak for third-party software. |
 
-## 2. Foundation at a glance
+## 2. Target architecture at a glance
 
 - **Base:** Debian stable, pinned to a tested snapshot.
 - **Kernel:** Linux LTS, packaged as `gap-kernel` with a desktop-focused config and GAP patches.
@@ -59,12 +59,14 @@ Phase 1 deliverables in this repository:
 - [x] Development progress checklist
 - [x] Phase 1 verification script
 
-Phase 2A in progress:
+Phase 2 developer milestones:
 
 - [x] Reproducible Debian build-container definition
 - [x] Base-image build script (Debian, kernel, initramfs, systemd-boot)
 - [x] QEMU serial boot-test script
 - [x] Verified boot marker from the built image
+- [x] Standalone KWin test harness and Qt/QML test clients
+- [ ] Verify the standalone compositor before starting GAP Shell
 - [ ] Pinned Debian snapshot and package lock
 - [ ] GAP Plymouth boot theme
 - [ ] Signed UKI boot path
@@ -119,13 +121,13 @@ From Windows PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-phase1.ps1
 ```
 
-From a POSIX shell:
+From a POSIX shell with Python 3:
 
 ```bash
 bash ./scripts/verify-phase1.sh
 ```
 
-The checks confirm that the required documents and assets exist, JSON parses, SVG files are well-formed, and the design tokens expose the core theme variables. They do **not** claim that an operating system is built.
+The checks cover Phase 1 documents, SVG structure, theme tokens, and the documented kernel and security boundaries. The [Phase 2 record](docs/phase-2.md) tracks boot and compositor verification.
 
 ## 6. Build environment for later phases
 

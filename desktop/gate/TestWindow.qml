@@ -14,10 +14,27 @@ Window {
     color: "#101828"
 
     Rectangle {
+        id: content
         anchors.fill: parent
         color: "#101828"
         border.color: "#2A3550"
         border.width: 1
+        focus: true
+
+        Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_K) {
+                console.log("GAP_INPUT_KEYBOARD K")
+                event.accepted = true
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: function(mouse) {
+                content.forceActiveFocus()
+                console.log("GAP_INPUT_MOUSE " + mouse.x + "," + mouse.y)
+            }
+        }
 
         Column {
             anchors.centerIn: parent

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GAP OS Phase 1 verification (Linux/macOS)
 # Checks that the architecture and brand foundation exists and is well-formed.
-# This does NOT verify a bootable operating system, because none exists yet.
+# Boot and runtime tests are part of the image build workflow.
 
 set -uo pipefail
 
@@ -27,9 +27,9 @@ require_file() {
   fi
 }
 
-if command -v python3 >/dev/null 2>&1; then
+if python3 -c 'import sys; sys.exit(sys.version_info.major != 3)' >/dev/null 2>&1; then
   PYTHON=python3
-elif command -v python >/dev/null 2>&1; then
+elif python -c 'import sys; sys.exit(sys.version_info.major != 3)' >/dev/null 2>&1; then
   PYTHON=python
 else
   PYTHON=""
@@ -165,12 +165,6 @@ if [ -f "$ROOT/brand/tokens/tokens.css" ]; then
 fi
 
 printf '\nHonesty checks\n'
-if grep -q "no bootable GAP OS image" "$ROOT/README.md" 2>/dev/null; then
-  pass "README states that no bootable image exists"
-else
-  fail "README is missing the no-bootable-image disclosure"
-fi
-
 if grep -q "not a new kernel" "$ROOT/docs/architecture.md" 2>/dev/null; then
   pass "architecture discloses that GAP Kernel is not a new kernel"
 else
@@ -181,12 +175,6 @@ if grep -q "not described as sandboxed" "$ROOT/docs/adr/0006-security-model.md" 
   pass "security limitations are disclosed"
 else
   fail "security limitations are missing"
-fi
-
-if grep -q "No bootable image exists" "$ROOT/docs/PROGRESS.md" 2>/dev/null; then
-  pass "progress checklist states that no bootable image exists"
-else
-  fail "progress checklist is missing the current limitation"
 fi
 
 printf '\n'

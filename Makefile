@@ -6,6 +6,7 @@
 DOCKER ?= docker
 TAG ?= gap-os-build:phase2
 VOLUME ?= gap-os-build
+GATE_VOLUME ?= gap-os-kwin-validation
 ROOT := $(CURDIR)
 
 .PHONY: help build-container image boot export clean-image shell verify gate gate-build gate-run
@@ -51,14 +52,14 @@ gate: gate-build gate-run
 gate-build: build-container
 	$(DOCKER) run --rm --privileged \
 	  -v "$(ROOT):/src:ro" \
-	  -v "$(VOLUME):/work" \
+	  -v "$(GATE_VOLUME):/work" \
 	  $(TAG) -lc "bash /src/image/scripts/build-desktop-image.sh"
 
 gate-run:
 	$(DOCKER) run --rm --privileged \
 	  -e GATE_TIMEOUT=$(or $(GATE_TIMEOUT),600) \
 	  -v "$(ROOT):/src:ro" \
-	  -v "$(VOLUME):/work" \
+	  -v "$(GATE_VOLUME):/work" \
 	  $(TAG) -lc "bash /src/image/scripts/run-compositor-gate.sh"
 
 shell:

@@ -6,7 +6,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TAG="gap-os-build:phase2"
-VOLUME="gap-os-build"
+VOLUME="gap-os-kwin-validation"
 SKIP_BUILD="${SKIP_BUILD:-0}"
 GATE_TIMEOUT="${GATE_TIMEOUT:-600}"
 
@@ -19,14 +19,17 @@ if [ "$SKIP_BUILD" != "1" ]; then
     "$TAG" -lc "bash /src/image/scripts/build-desktop-image.sh"
 fi
 
+gate_status=0
 docker run --rm --privileged \
   -e "GATE_TIMEOUT=$GATE_TIMEOUT" \
   -v "$ROOT:/src:ro" \
   -v "$VOLUME:/work" \
-  "$TAG" -lc "bash /src/image/scripts/run-compositor-gate.sh"
+  "$TAG" -lc "bash /src/image/scripts/run-compositor-gate.sh" || gate_status=$?
 
 mkdir -p "$ROOT/out"
+rm -f "$ROOT/out/"gate-{input.log,packages.tsv,screen.png,screen-stable.png,serial.log,session.log,shutdown.log}
 docker run --rm \
-  -v "$VOLUME:/work" \
+  -v "$VOLUME:/work:ro" \
   -v "$ROOT/out:/out" \
-  "$TAG" -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-session.log /out/ 2>/dev/null || true"
+  "$TAG" -lc 'for file in /work/out/gate-*; do [ ! -f "$file" ] || cp "$file" /out/ || exit; done'
+exit "$gate_status"

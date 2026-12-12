@@ -12,11 +12,12 @@ GATE_SRC=/src/desktop/gate
 install -d -m 0755 "$ROOTFS/usr/local/share/gap-gate"
 install -m 0644 "$GATE_SRC/Panel.qml" "$ROOTFS/usr/local/share/gap-gate/Panel.qml"
 install -m 0644 "$GATE_SRC/TestWindow.qml" "$ROOTFS/usr/local/share/gap-gate/TestWindow.qml"
+install -m 0644 "$GATE_SRC/WindowChecks.js" "$ROOTFS/usr/local/share/gap-gate/WindowChecks.js"
 install -m 0755 "$GATE_SRC/gap-gate-session.sh" "$ROOTFS/usr/local/bin/gap-gate-session"
 
 # Persistent session log so the gate runner can extract it from the disk image
 # after QEMU stops. /tmp may be a tmpfs in a future image.
-install -d -o gap -g gap -m 0755 "$ROOTFS/var/log/gap-gate"
+chroot "$ROOTFS" install -d -o gap -g gap -m 0755 /var/log/gap-gate
 
 # KWin needs access to DRM devices when it uses the DRM backend.
 # dialout allows the session to write markers to the serial console.
@@ -29,6 +30,7 @@ cat > "$ROOTFS/etc/systemd/system/getty@tty1.service.d/autologin.conf" <<'EOF'
 [Service]
 ExecStart=
 ExecStart=-/sbin/agetty --autologin gap --noclear %I $TERM
+Restart=no
 EOF
 
 cat > "$ROOTFS/home/gap/.bash_profile" <<'EOF'
@@ -38,6 +40,17 @@ fi
 EOF
 chroot "$ROOTFS" chown gap:gap /home/gap/.bash_profile
 chmod 0644 "$ROOTFS/home/gap/.bash_profile"
+
+install -d -m 0755 "$ROOTFS/home/gap/.config"
+cat > "$ROOTFS/home/gap/.config/kwinrc" <<'EOF'
+[Desktops]
+Number=2
+Rows=1
+
+[Windows]
+Placement=Centered
+EOF
+chroot "$ROOTFS" chown gap:gap /home/gap/.config /home/gap/.config/kwinrc
 
 cat > "$ROOTFS/etc/gap-gate-profile" <<'EOF'
 GAP OS Phase 2C compositor gate profile

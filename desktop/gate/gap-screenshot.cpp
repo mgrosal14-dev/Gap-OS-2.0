@@ -47,32 +47,22 @@ int main(int argc, char **argv)
         return fail(QStringLiteral("pipe2 failed: %1").arg(QString::fromLocal8Bit(std::strerror(errno))));
     }
 
-    // Give Qt its own descriptor so the lifetime of the QDBusUnixFileDescriptor
-    // cannot close the pipe end that we still need to close ourselves.
-    const int dbusWriteFd = ::dup(pipeFds[1]);
-    if (dbusWriteFd < 0) {
-        ::close(pipeFds[0]);
-        ::close(pipeFds[1]);
-        return fail(QStringLiteral("dup failed: %1").arg(QString::fromLocal8Bit(std::strerror(errno))));
-    }
-
-    QDBusMessage call = QDBusMessage::createMethodCall(
-        QStringLiteral("org.kde.KWin.ScreenShot2"),
-        QStringLiteral("/org/kde/KWin/ScreenShot2"),
-        QStringLiteral("org.kde.KWin.ScreenShot2"),
-        QStringLiteral("CaptureWorkspace"));
-
-    QVariantMap options;
-    options.insert(QStringLiteral("include-cursor"), false);
-
     QDBusMessage reply;
     {
-        const QDBusUnixFileDescriptor descriptor(dbusWriteFd);
-        call << options << QVariant::fromValue(descriptor);
-        reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 120000);
-    }
+        QDBusMessage call = QDBusMessage::createMethodCall(
+            QStringLiteral("org.kde.KWin.ScreenShot2"),
+            QStringLiteral("/org/kde/KWin/ScreenShot2"),
+            QStringLiteral("org.kde.KWin.ScreenShot2"),
+            QStringLiteral("CaptureWorkspace"));
+        const QVariantMap options{{QStringLiteral("include-cursor"), false}};
 
-    ::close(pipeFds[1]);
+        // Close every local copy of the write end before reading. If KWin
+        // closes its end early, the read must see EOF and report a short frame.
+        QDBusUnixFileDescriptor descriptor;
+        descriptor.giveFileDescriptor(pipeFds[1]);
+        call << options << QVariant::fromValue(descriptor);
+        reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 30000);
+    }
 
     if (reply.type() == QDBusMessage::ErrorMessage) {
         ::close(pipeFds[0]);
@@ -126,6 +116,24 @@ int main(int argc, char **argv)
     }
     if (!image.save(outputPath, "PNG")) {
         return fail(QStringLiteral("could not save %1").arg(outputPath));
+    }
+
+    if (app.arguments().contains(QStringLiteral("--verify-fixtures"))) {
+        const QRgb panelColor = qRgb(0x0B, 0x10, 0x20);
+        const QRgb appColor = qRgb(0x10, 0x18, 0x28);
+        int panelSamples = 0;
+        int appSamples = 0;
+        for (int y = 0; y < height; y += 4) {
+            for (int x = 0; x < width; x += 4) {
+                const QRgb pixel = image.pixel(x, y) | 0xFF000000;
+                panelSamples += y < height / 4 && pixel == panelColor;
+                appSamples += pixel == appColor;
+            }
+        }
+        qInfo() << "fixture samples: top panel" << panelSamples << "Qt window" << appSamples;
+        if (panelSamples < 100 || appSamples < 100) {
+            return fail(QStringLiteral("screenshot lacks visible panel or Qt window pixels"));
+        }
     }
 
     qInfo().noquote() << "gap-screenshot: saved" << outputPath << width << "x" << height;

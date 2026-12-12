@@ -16,6 +16,10 @@ GATE_TIMEOUT="${GATE_TIMEOUT:-600}"
 LOG="$OUT/gate-serial.log"
 SHOT="$OUT/gate-screen.png"
 SESSION_LOG="$OUT/gate-session.log"
+STABLE_SHOT="$OUT/gate-screen-stable.png"
+PACKAGES="$OUT/gate-packages.tsv"
+QMP="$OUT/gate-qmp.sock"
+INPUT_LOG="$OUT/gate-input.log"
 MOUNT_DIR=/mnt/gate-root
 
 [ -f "$IMG" ] || { echo "Image not found: $IMG" >&2; exit 1; }
@@ -32,11 +36,19 @@ else
 fi
 
 cp "$OVMF_VARS" "$OUT/OVMF_VARS.fd"
-rm -f "$LOG" "$SHOT" "$SESSION_LOG"
+rm -f "$LOG" "$SHOT" "$SESSION_LOG" "$STABLE_SHOT" "$PACKAGES" "$QMP" "$INPUT_LOG" "$OUT/gate-shutdown.log"
 
 QEMU_PID=
 stop_qemu() {
   if [ -n "$QEMU_PID" ]; then
+    if [ -S "$QMP" ] && kill -0 "$QEMU_PID" 2>/dev/null; then
+      printf '%s\n' '{"execute":"qmp_capabilities"}' '{"execute":"system_powerdown"}' |
+        timeout 3 socat - "UNIX-CONNECT:$QMP" >> "$OUT/gate-shutdown.log" 2>&1 || true
+      for _ in $(seq 1 20); do
+        kill -0 "$QEMU_PID" 2>/dev/null || break
+        sleep 1
+      done
+    fi
     kill "$QEMU_PID" 2>/dev/null || true
     wait "$QEMU_PID" 2>/dev/null || true
     QEMU_PID=
@@ -47,11 +59,15 @@ stop_qemu() {
 cleanup() {
   stop_qemu
   umount "$MOUNT_DIR" 2>/dev/null || true
+  rm -f "$QMP"
 }
 trap cleanup EXIT
 
 extract_artifacts() {
   local start offset
+
+  # A failed boot on a reused image must never export a previous run's evidence.
+  grep -q '^GAP_GATE_SESSION_START' "$LOG" 2>/dev/null || return 1
 
   start="$(sgdisk -p "$IMG" | awk '$1 == 2 { print $2; exit }')"
   if [ -z "$start" ]; then
@@ -67,7 +83,9 @@ extract_artifacts() {
   fi
 
   cp "$MOUNT_DIR/home/gap/gate-screen.png" "$SHOT" 2>/dev/null || true
+  cp "$MOUNT_DIR/home/gap/gate-screen-stable.png" "$STABLE_SHOT" 2>/dev/null || true
   cp "$MOUNT_DIR/var/log/gap-gate/session.log" "$SESSION_LOG" 2>/dev/null || true
+  cp "$MOUNT_DIR/var/log/gap-gate/packages.tsv" "$PACKAGES" 2>/dev/null || true
   umount "$MOUNT_DIR" || true
 }
 
@@ -78,25 +96,47 @@ qemu-system-x86_64 \
   -m 3072 -smp 4 \
   -vga none \
   -device virtio-vga \
+  -device qemu-xhci -device usb-tablet \
   -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
   -drive if=pflash,format=raw,file="$OUT/OVMF_VARS.fd" \
   -drive file="$IMG",format=raw,if=virtio \
   -net none \
   -display none \
   -serial "file:$LOG" \
+  -qmp "unix:$QMP,server=on,wait=off" \
   -monitor none \
   -no-reboot &
 QEMU_PID=$!
 
+send_input() {
+  {
+    printf '%s\n' '{"execute":"qmp_capabilities"}'
+    printf '%s\n' '{"execute":"input-send-event","arguments":{"events":[{"type":"abs","data":{"axis":"x","value":16384}},{"type":"abs","data":{"axis":"y","value":16384}}]}}'
+    sleep 1
+    printf '%s\n' '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"left"}}]}}'
+    sleep 0.2
+    printf '%s\n' '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"left"}}]}}'
+    sleep 0.5
+    printf '%s\n' '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"k"}]}}'
+    sleep 1
+  } | socat - "UNIX-CONNECT:$QMP" > "$INPUT_LOG"
+}
+
 READY=0
+INPUT_SENT=0
+START=$SECONDS
 DEADLINE=$((SECONDS + GATE_TIMEOUT))
 while [ "$SECONDS" -lt "$DEADLINE" ]; do
-  if grep -q "GAP_COMPOSITOR_FAIL" "$LOG" 2>/dev/null; then
+  if [ "$INPUT_SENT" -eq 0 ] && grep -q '^GAP_GATE_INPUT_READY' "$LOG" 2>/dev/null; then
+    send_input || echo 'Could not submit input through QMP'
+    INPUT_SENT=1
+  fi
+  if grep -q '^GAP_COMPOSITOR_FAIL' "$LOG" 2>/dev/null; then
     echo "Gate reported failure:"
     grep -A 60 "GAP_COMPOSITOR_FAIL" "$LOG" || true
     break
   fi
-  if grep -q "GAP_COMPOSITOR_READY" "$LOG" 2>/dev/null; then
+  if grep -q '^GAP_COMPOSITOR_READY' "$LOG" 2>/dev/null; then
     READY=1
     break
   fi
@@ -110,9 +150,11 @@ done
 if [ "$READY" -ne 1 ]; then
   stop_qemu
   extract_artifacts || true
-  echo "GATE CHECK: FAIL (no compositor-ready marker within ${GATE_TIMEOUT}s)"
-  echo "Last 80 serial lines:"
-  tail -80 "$LOG" || true
+  echo "GATE CHECK: FAIL (no passing result; elapsed $((SECONDS - START))s)"
+  if [ -f "$LOG" ]; then
+    echo "Last 80 serial lines:"
+    tail -80 "$LOG" || true
+  fi
   if [ -f "$SESSION_LOG" ]; then
     echo "Last 80 session lines:"
     tail -80 "$SESSION_LOG" || true
@@ -120,7 +162,7 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-echo "Compositor marker found after ${SECONDS}s; stopping QEMU"
+echo "Compositor marker found after $((SECONDS - START))s; stopping QEMU"
 sleep 3
 stop_qemu
 
@@ -150,5 +192,5 @@ if ! file -b "$SHOT" | grep -q '^PNG image data'; then
 fi
 
 echo "Serial evidence:"
-grep -E "GAP_COMPOSITOR_BACKEND|GAP_COMPOSITOR_DRM_UNAVAILABLE|GAP_COMPOSITOR_READY" "$LOG" || true
-echo "GATE CHECK: PASS (compositor ready and screenshot captured)"
+grep -E "^GAP_(COMPOSITOR_BACKEND|COMPOSITOR_READY|GATE_RESULT)" "$LOG"
+echo "GATE CHECK: PASS (standalone compositor, input, window management, desktops, rendering and stability)"

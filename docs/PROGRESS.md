@@ -1,8 +1,8 @@
 # GAP OS — Development Progress
 
-**Last updated:** 2026-12-07
-**Current phase:** Phase 2 — Bootable Base & Desktop Environment (2A in progress)
-**Release status:** The base image builds and boots to a login prompt. No desktop or installer yet.
+**Last updated:** 2026-12-12
+**Current phase:** Phase 2 — Bootable Base & Desktop Environment
+**Release status:** Phase 2A reached text login in QEMU. Phase 2C has a compositor test harness and awaits a recorded result.
 
 Legend:
 
@@ -18,7 +18,7 @@ Legend:
 | Phase | Name | Status |
 | --- | --- | --- |
 | 1 | Identity & Architecture | **Complete (verified)** |
-| 2 | Bootable Base & Desktop Environment | **In progress — 2A** |
+| 2 | Bootable Base & Desktop Environment | **2A verified, 2B planned, 2C result pending** |
 | 3 | GAP Core Services | Not started |
 | 4 | File System & Hardware | Not started |
 | 5 | GAP Applications | Not started |
@@ -120,6 +120,7 @@ Legend:
 - [ ] Convert to a signed UKI boot path.
 
 ### Compositor gate
+- [x] Create the standalone compositor test harness with LayerShellQt and Qt test clients.
 - [ ] Run KWin without `plasmashell`.
 - [ ] Validate LayerShellQt panels.
 - [ ] Validate window list/workspace/snap state.

@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $dockerTag = "gap-os-build:phase2"
-$volume = "gap-os-build"
+$volume = "gap-os-kwin-validation"
 
 function Invoke-Docker {
     param([string[]]$Arguments)
@@ -45,8 +45,8 @@ if (-not $SkipBuild) {
 }
 
 Write-Host ""
-Write-Host "Booting gate image and capturing framebuffer..." -ForegroundColor Yellow
-Invoke-Docker @(
+Write-Host "Booting the gate image and running the compositor checks..." -ForegroundColor Yellow
+$gateArguments = @(
     "run", "--rm", "--privileged",
     "-e", "GATE_TIMEOUT=$GateTimeoutSeconds",
     "-v", "${repo}:/src:ro",
@@ -54,13 +54,24 @@ Invoke-Docker @(
     $dockerTag,
     "-lc", "bash /src/image/scripts/run-compositor-gate.sh"
 )
+& docker @gateArguments
+$gateExitCode = $LASTEXITCODE
 
 Write-Host ""
 Write-Host "Exporting gate artifacts to .\out\..." -ForegroundColor Yellow
 $outDir = Join-Path $repo "out"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-& docker run --rm -v "${volume}:/work" -v "${outDir}:/out" $dockerTag -lc "cp /work/out/gate-screen.png /work/out/gate-serial.log /work/out/gate-session.log /out/ 2>/dev/null || true"
+$artifactNames = @('gate-input.log', 'gate-packages.tsv', 'gate-screen.png', 'gate-screen-stable.png',
+    'gate-serial.log', 'gate-session.log', 'gate-shutdown.log')
+foreach ($artifactName in $artifactNames) {
+    $artifactPath = Join-Path $outDir $artifactName
+    if (Test-Path -LiteralPath $artifactPath -PathType Leaf) {
+        Remove-Item -LiteralPath $artifactPath
+    }
+}
+Invoke-Docker @("run", "--rm", "-v", "${volume}:/work:ro", "-v", "${outDir}:/out", $dockerTag,
+    "-lc", 'for file in /work/out/gate-*; do [ ! -f "$file" ] || cp "$file" /out/ || exit; done')
 
 Write-Host ""
-Write-Host "Gate workflow complete." -ForegroundColor Green
-Write-Host "Artifacts: .\out\gate-screen.png, .\out\gate-serial.log"
+Write-Host "Gate evidence exported to .\out\gate-*"
+exit $gateExitCode
